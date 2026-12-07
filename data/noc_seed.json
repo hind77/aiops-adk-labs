@@ -1,0 +1,27 @@
+{
+  "devices": [
+    {"name": "MTL-CORE-01", "ip": "10.10.0.1",  "model": "Cisco ASR 1001-X",       "site": "Montreal DC1", "role": "core",         "upstream": null,          "maintenance": false},
+    {"name": "MTL-DIST-01", "ip": "10.10.1.1",  "model": "Cisco Catalyst 9500",    "site": "Montreal DC1", "role": "distribution", "upstream": "MTL-CORE-01", "maintenance": false},
+    {"name": "MTL-ACC-21",  "ip": "10.10.2.21", "model": "Cisco Catalyst 9300",    "site": "Montreal DC1", "role": "access",       "upstream": "MTL-DIST-01", "maintenance": false},
+    {"name": "TOR-ACC-12",  "ip": "10.20.2.12", "model": "Cisco Catalyst 9300",    "site": "Toronto",      "role": "access",       "upstream": "TOR-DIST-01", "maintenance": false},
+    {"name": "TOR-DIST-01", "ip": "10.20.1.1",  "model": "Cisco Catalyst 9500",    "site": "Toronto",      "role": "distribution", "upstream": null,          "maintenance": false},
+    {"name": "QC-DIST-03",  "ip": "10.30.1.3",  "model": "Cisco Catalyst 9500",    "site": "Quebec City",  "role": "distribution", "upstream": null,          "maintenance": false},
+    {"name": "LAV-DIST-02", "ip": "10.40.1.2",  "model": "Cisco Catalyst 9500",    "site": "Laval",        "role": "distribution", "upstream": null,          "maintenance": true},
+    {"name": "LAV-ACC-07",  "ip": "10.40.2.7",  "model": "Cisco Catalyst 9300",    "site": "Laval",        "role": "access",       "upstream": "LAV-DIST-02", "maintenance": false},
+    {"name": "MTL-LB-01",   "ip": "10.10.5.1",  "model": "F5 BIG-IP i5800",        "site": "Montreal DC1", "role": "load-balancer","upstream": "MTL-DIST-01", "maintenance": false}
+  ],
+  "alarms": [
+    {"id": 1001, "device": "MTL-CORE-01", "title": "BFD SESSION DOWN",                         "severity": "MAJOR",    "minutes_ago": 14, "details": "BFD neighbour 203.0.113.9 on Te0/0/1 went down"},
+    {"id": 1002, "device": "MTL-CORE-01", "title": "BGP PEER DOWN",                            "severity": "CRITICAL", "minutes_ago": 13, "details": "Neighbour 203.0.113.9 AS 64500 left Established state (hold time expired). No redundant peer Established."},
+    {"id": 1003, "device": "MTL-CORE-01", "title": "BAD LINK DETECTED",                        "severity": "MAJOR",    "minutes_ago": 15, "details": "Te0/0/1 flapped 7 times in 10 min, CRC errors increasing"},
+    {"id": 1004, "device": "TOR-ACC-12",  "title": "HIGH CPU UTILIZATION",                     "severity": "MAJOR",    "minutes_ago": 22, "details": "CPU 96 % for 8 minutes, top process SNMP ENGINE"},
+    {"id": 1005, "device": "QC-DIST-03",  "title": "POWER SUPPLY FAILURE",                     "severity": "MAJOR",    "minutes_ago": 95, "details": "PSU 2 failed, PSU 1 OK"},
+    {"id": 1006, "device": "LAV-ACC-07",  "title": "DEVICE HAS STOPPED RESPONDING TO POLLS",   "severity": "CRITICAL", "minutes_ago": 6,  "details": "No response to ICMP or SNMP from 10.40.2.7"},
+    {"id": 1007, "device": "MTL-ACC-21",  "title": "LINK DOWN",                                "severity": "MINOR",    "minutes_ago": 300,"details": "Gi1/0/12 down (user port)", "status": "cleared"}
+  ],
+  "interface_stats": {
+    "MTL-CORE-01": [{"port": "Te0/0/1", "status": "up",   "flaps_10min": 7, "crc_errors": 18421, "rx_power_dbm": -16.8, "description": "Carrier uplink AS64500"}],
+    "TOR-ACC-12":  [{"port": "Te1/1/1", "status": "up",   "flaps_10min": 0, "crc_errors": 0,     "rx_power_dbm": -3.1,  "description": "Uplink TOR-DIST-01"}],
+    "LAV-ACC-07":  [{"port": "Te1/1/1", "status": "down", "flaps_10min": 1, "crc_errors": 0,     "rx_power_dbm": null,  "description": "Uplink LAV-DIST-02"}]
+  }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "INC-24017",
+    "date": "2026-08-14",
+    "device": "MTL-CORE-01",
+    "symptom": "BGP peer 203.0.113.9 (AS 64500) down, BFD session down 3 seconds earlier",
+    "root_cause": "Dirty fiber on Te1/0/1 towards the carrier, CRC errors rising and RX light at -17 dBm",
+    "resolution": "Field services cleaned and re-seated the fiber; BGP re-established, stable after 30 min",
+    "runbook": "RB-002, RB-003"
+  },
+  {
+    "id": "INC-24102",
+    "date": "2026-09-02",
+    "device": "TOR-ACC-12",
+    "symptom": "CPU at 97 % for 12 minutes, SNMP polls timing out, device shown unreachable",
+    "root_cause": "A new performance poller was added with a 30-second bulk walk of the full interface table",
+    "resolution": "Polling interval raised to 5 minutes and walk limited to uplinks; CPU back to 25 %",
+    "runbook": "RB-004, RB-001"
+  },
+  {
+    "id": "INC-24188",
+    "date": "2026-09-21",
+    "device": "LAV-DIST-02",
+    "symptom": "Alarm storm: 64 devices unreachable at Laval site within 2 minutes",
+    "root_cause": "Distribution switch LAV-DIST-02 lost power; downstream access switches were not suppressed because a link was missing in the topology model",
+    "resolution": "Power restored by field services; missing link added to the model so fault isolation suppresses correctly",
+    "runbook": "RB-006, RB-001"
+  },
+  {
+    "id": "INC-24250",
+    "date": "2026-10-09",
+    "device": "QC-DIST-03",
+    "symptom": "Power supply 2 failed, PSU 1 OK",
+    "root_cause": "Hardware failure of PSU 2",
+    "resolution": "RMA opened, PSU replaced next business day, alarm cleared automatically",
+    "runbook": "RB-005"
+  },
+  {
+    "id": "INC-24311",
+    "date": "2026-11-03",
+    "device": "MTL-ACC-21",
+    "symptom": "Gi1/0/48 uplink flapping 14 times in 10 minutes",
+    "root_cause": "Speed/duplex mismatch after the neighbour port was reconfigured during a change",
+    "resolution": "Neighbour port set back to auto/auto; no further flaps",
+    "runbook": "RB-003"
+  }
+]

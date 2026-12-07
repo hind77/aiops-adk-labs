@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "noc-alarm-console": {
+      "command": "/ABSOLUTE/PATH/TO/aiops-adk-labs/.venv/bin/python",
+      "args": ["/ABSOLUTE/PATH/TO/aiops-adk-labs/project2_mcp/alarm_server.py"]
+    }
+  }
+}

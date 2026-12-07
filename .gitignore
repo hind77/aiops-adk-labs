@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+project1_rag/.chroma/
+project2_mcp/noc.db
+.adk/
+project1-version2-large-data/.chroma/
