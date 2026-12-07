@@ -91,6 +91,11 @@ Try:
 base (15 multi-domain runbooks, 50 incidents including 14 famous public outages) and 4 tools.
 See `project1-version2-large-data/GUIDE.md`.
 
+**Version 3 — many tools:** `project1-version3-many-tools/` generates a fictional world of
+up to 1,440 look-alike tools (colliding error codes, 2.x/3.x procedures, renamed tools) and
+benchmarks plain RAG against tool resolution + hybrid search, without any API key.
+See `project1-version3-many-tools/GUIDE.md`.
+
 **Extend it:** add your own (anonymised) SOPs to `data/runbooks/`, add a metadata filter
 by device model, or ask the model to rewrite the user's question before it searches.
 
