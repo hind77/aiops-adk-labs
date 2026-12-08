@@ -1,0 +1,5279 @@
+[
+ {
+  "qid": "Q0001",
+  "type": "named",
+  "question": "Fenulo: New logins to the database are refused because there are too many sessions.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0002",
+  "type": "code",
+  "question": "Fenulo shows error E3071. What should we do?",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0003",
+  "type": "named",
+  "question": "On Fenulo, users see old data when reading, the copies are minutes behind.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0004",
+  "type": "hint",
+  "question": "Users see old data when reading, the copies are minutes behind. The logs say: [FENULO] replica apply delay exceeds threshold",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0005",
+  "type": "named",
+  "question": "Fenulo: Disk is 100% full on the database server because of transaction log files.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-03",
+   "INC-T0001-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0006",
+  "type": "code",
+  "question": "Fenulo shows error E5120. What should we do?",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-03",
+   "INC-T0001-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0007",
+  "type": "version",
+  "question": "We run Fenulo 2.4. The database stopped accepting writes and the disk is full of log segments.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0008",
+  "type": "version",
+  "question": "We run Fenulo 3.1. The database stopped accepting writes and the disk is full of log segments.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0009",
+  "type": "named",
+  "question": "On Fenulo, transactions are rolled back at night because two processes block each other.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0010",
+  "type": "hint",
+  "question": "Random failures with transactions killed while the batch is running. `fenuloctl status` shows errors.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0011",
+  "type": "named",
+  "question": "On Fenulo, the database is slow and the slow log shows full scans.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0012",
+  "type": "code",
+  "question": "Fenulo shows error E8854. What should we do?",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0013",
+  "type": "named",
+  "question": "Fenulo: Login failures for the service account right after the credentials changed.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0014",
+  "type": "hint",
+  "question": "Login failures for the service account right after the credentials changed. We changed /etc/fenulo/fenulo.yaml yesterday.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0015",
+  "type": "named",
+  "question": "Fenulo: Corrupted index after a power outage, what is the safe recovery?",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-08",
+   "INC-T0001-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0016",
+  "type": "code",
+  "question": "Fenulo shows error E1042. What should we do?",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-08",
+   "INC-T0001-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0017",
+  "type": "version",
+  "question": "We run Fenulo 2.2. After the server crashed some tables give checksum errors on the index.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0018",
+  "type": "version",
+  "question": "We run Fenulo 3.2. Corrupted index after a power outage, what is the safe recovery?",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0019",
+  "type": "named",
+  "question": "Fenulo: Database clients get a handshake error since this morning.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0020",
+  "type": "hint",
+  "question": "Database clients get a handshake error since this morning. The service listens on port 5752.",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0021",
+  "type": "named",
+  "question": "On Telith, messages pile up and are processed hours late.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0022",
+  "type": "alias",
+  "question": "Our Solioon cluster has a problem. The backlog of the queue keeps increasing, readers are too slow.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0023",
+  "type": "code",
+  "question": "Telith shows error E4405. What should we do?",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0024",
+  "type": "named",
+  "question": "On Telith, applications cannot publish messages anymore, the broker blocks them.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0025",
+  "type": "alias",
+  "question": "Our Solioon cluster has a problem. Sending to the queue hangs and the broker disk is nearly full.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-02"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0026",
+  "type": "hint",
+  "question": "Applications cannot publish messages anymore, the broker blocks them. The logs say: [TELITH] disk free below watermark, blocking publishers",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0027",
+  "type": "named",
+  "question": "Telith: Lots of messages end up in the error queue since the last release.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-03"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0028",
+  "type": "alias",
+  "question": "Our Solioon cluster has a problem. Consumers reject messages and they go to the dead letter.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0029",
+  "type": "code",
+  "question": "Telith shows error E5120. What should we do?",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0030",
+  "type": "named",
+  "question": "Telith: Leaders keep moving between brokers and producers get errors.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-04",
+   "INC-T0002-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0031",
+  "type": "alias",
+  "question": "Our Solioon cluster has a problem. Leaders keep moving between brokers and producers get errors.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-04",
+   "INC-T0002-05"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0032",
+  "type": "hint",
+  "question": "Constant re-elections of partition leaders. `telithctl status` shows errors.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-04",
+   "INC-T0002-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0033",
+  "type": "version",
+  "question": "We run Telith 2.1. Constant re-elections of partition leaders.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0034",
+  "type": "version",
+  "question": "We run Telith 3.6. Constant re-elections of partition leaders.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-05"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0035",
+  "type": "named",
+  "question": "Telith: Publishing fails for large payloads.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0036",
+  "type": "alias",
+  "question": "Our Solioon cluster has a problem. Only big messages are refused by the broker.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0037",
+  "type": "code",
+  "question": "Telith shows error E1042. What should we do?",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0038",
+  "type": "named",
+  "question": "On Telith, both parts of the cluster keep running separately after a network outage.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-07",
+   "INC-T0002-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0039",
+  "type": "alias",
+  "question": "Our Solioon cluster has a problem. Both parts of the cluster keep running separately after a network outage.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-07",
+   "INC-T0002-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0040",
+  "type": "hint",
+  "question": "After a network cut the cluster has two masters. We changed /etc/telith/telith.conf yesterday.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-07",
+   "INC-T0002-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0041",
+  "type": "version",
+  "question": "We run Telith 2.5. After a network cut the cluster has two masters.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-07"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0042",
+  "type": "version",
+  "question": "We run Telith 3.1. After a network cut the cluster has two masters.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0043",
+  "type": "named",
+  "question": "On Telith, broker RAM is almost full and producers are slowed down.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0044",
+  "type": "alias",
+  "question": "Our Solioon cluster has a problem. Memory warning on the messaging cluster.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0045",
+  "type": "code",
+  "question": "Telith shows error E3071. What should we do?",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0046",
+  "type": "named",
+  "question": "On Telith, since the certificate renewal clients refuse to connect to the broker, they don't trust the authority.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0047",
+  "type": "alias",
+  "question": "Our Solioon cluster has a problem. Since the certificate renewal clients refuse to connect to the broker, they don't trust the authority.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-10"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0048",
+  "type": "hint",
+  "question": "Handshake failures after we changed the certificate. The service listens on port 7270.",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0049",
+  "type": "named",
+  "question": "Ortion: The probes fail on all servers even though the application looks fine.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0050",
+  "type": "code",
+  "question": "Ortion shows error E5120. What should we do?",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0051",
+  "type": "named",
+  "question": "Ortion: A small share of requests randomly get bad gateway errors.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0052",
+  "type": "hint",
+  "question": "Sporadic 502 even when the servers are healthy. The logs say: ortiond[1234]: upstream closed connection prematurely",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0053",
+  "type": "named",
+  "question": "On Ortion, during peak new users cannot connect through the balancer.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-03"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0054",
+  "type": "code",
+  "question": "Ortion shows error E1042. What should we do?",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0055",
+  "type": "named",
+  "question": "Ortion: Browsers work but scripts and partner apps reject the certificate.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0056",
+  "type": "hint",
+  "question": "Browsers work but scripts and partner apps reject the certificate. `ortionctl status` shows errors.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0057",
+  "type": "named",
+  "question": "On Ortion, users are logged out every time we change the balancer config.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-05",
+   "INC-T0003-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0058",
+  "type": "code",
+  "question": "Ortion shows error E2210. What should we do?",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-05",
+   "INC-T0003-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0059",
+  "type": "version",
+  "question": "We run Ortion 2.2. Session stickiness is lost after a reload.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-05"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0060",
+  "type": "version",
+  "question": "We run Ortion 3.2. Users are logged out every time we change the balancer config.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0061",
+  "type": "named",
+  "question": "On Ortion, the load is not spread evenly between servers.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0062",
+  "type": "hint",
+  "question": "One server gets almost all the traffic. We changed /etc/ortion/ortion.yaml yesterday.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0063",
+  "type": "named",
+  "question": "Ortion: Our change to the balancer config is not taken into account.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-08",
+   "INC-T0003-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0064",
+  "type": "code",
+  "question": "Ortion shows error E3071. What should we do?",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-08",
+   "INC-T0003-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0065",
+  "type": "version",
+  "question": "We run Ortion 2.5. Reloading the config fails with a parse error.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0066",
+  "type": "version",
+  "question": "We run Ortion 3.5. Our change to the balancer config is not taken into account.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0067",
+  "type": "named",
+  "question": "On Ortion, legitimate customers are throttled with 429.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0068",
+  "type": "hint",
+  "question": "A partner gets too many requests errors although their traffic is normal. The service listens on port 9897.",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0069",
+  "type": "named",
+  "question": "On Fendex, all exporters are unreachable since the network change.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0070",
+  "type": "code",
+  "question": "Fendex shows error E3071. What should we do?",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0071",
+  "type": "named",
+  "question": "On Fendex, too many notifications for a flapping check.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0072",
+  "type": "hint",
+  "question": "Too many notifications for a flapping check. The logs say: fendexd[1234]: alert state changed firing/resolved",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0073",
+  "type": "named",
+  "question": "On Fendex, too many time series, the metric server dies.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-03"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0074",
+  "type": "code",
+  "question": "Fendex shows error E6603. What should we do?",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0075",
+  "type": "named",
+  "question": "On Fendex, metrics storage is full and new data is dropped.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-04",
+   "INC-T0004-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0076",
+  "type": "hint",
+  "question": "The monitoring disk filled up. `fendexctl status` shows errors.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-04",
+   "INC-T0004-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0077",
+  "type": "version",
+  "question": "We run Fendex 2.3. Metrics storage is full and new data is dropped.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0078",
+  "type": "version",
+  "question": "We run Fendex 3.3. Metrics storage is full and new data is dropped.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-05"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0079",
+  "type": "named",
+  "question": "On Fendex, data points are rejected because of time problems.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0080",
+  "type": "code",
+  "question": "Fendex shows error E5120. What should we do?",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0081",
+  "type": "named",
+  "question": "On Fendex, alert notifications fail with unauthorized.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0082",
+  "type": "hint",
+  "question": "On-call did not receive any alert last night. We changed /etc/fendex/fendex.yaml yesterday.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0083",
+  "type": "named",
+  "question": "Fendex: Collectors no longer report since the update.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-08",
+   "INC-T0004-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0084",
+  "type": "code",
+  "question": "Fendex shows error E1042. What should we do?",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-08",
+   "INC-T0004-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0085",
+  "type": "version",
+  "question": "We run Fendex 2.5. Collectors no longer report since the update.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0086",
+  "type": "version",
+  "question": "We run Fendex 3.4. After the agent upgrade, hosts vanished from monitoring.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0087",
+  "type": "named",
+  "question": "On Fendex, dashboards are too slow and time out for long periods.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0088",
+  "type": "hint",
+  "question": "Dashboards are too slow and time out for long periods. The service listens on port 2255.",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0089",
+  "type": "named",
+  "question": "On Quaith, jobs succeed and save no files.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0090",
+  "type": "code",
+  "question": "Quaith shows error E4405. What should we do?",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0091",
+  "type": "named",
+  "question": "On Quaith, the night backup is still running in the morning.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0092",
+  "type": "hint",
+  "question": "Backups take too long and impact production. The logs say: app=quaith job still running at window end",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0093",
+  "type": "named",
+  "question": "Quaith: We cannot see restore points anymore, the backup index is broken.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-03",
+   "INC-T0005-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0094",
+  "type": "code",
+  "question": "Quaith shows error E1042. What should we do?",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-03",
+   "INC-T0005-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0095",
+  "type": "version",
+  "question": "We run Quaith 2.6. We cannot see restore points anymore, the backup index is broken.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0096",
+  "type": "version",
+  "question": "We run Quaith 3.6. Backup catalog damaged after a crash.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0097",
+  "type": "named",
+  "question": "Quaith: Checksum error when restoring files.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0098",
+  "type": "hint",
+  "question": "The restore stops because the data is corrupted. `quaithctl status` shows errors.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0099",
+  "type": "named",
+  "question": "On Quaith, backups fail because the storage is full.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0100",
+  "type": "code",
+  "question": "Quaith shows error E7319. What should we do?",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0101",
+  "type": "named",
+  "question": "On Quaith, the backup server cannot reach the agents.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0102",
+  "type": "hint",
+  "question": "The backup server cannot reach the agents. We changed /etc/quaith/quaith.conf yesterday.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0103",
+  "type": "named",
+  "question": "Quaith: We cannot restore because the encryption key is lost.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0104",
+  "type": "code",
+  "question": "Quaith shows error E5120. What should we do?",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0105",
+  "type": "named",
+  "question": "Quaith: Snapshots of the database VMs fail with a freeze timeout.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-09",
+   "INC-T0005-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0106",
+  "type": "hint",
+  "question": "Snapshots of the database VMs fail with a freeze timeout. The service listens on port 2498.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-09",
+   "INC-T0005-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0107",
+  "type": "version",
+  "question": "We run Quaith 2.6. The VM backup cannot freeze the guest.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0108",
+  "type": "version",
+  "question": "We run Quaith 3.1. Snapshots of the database VMs fail with a freeze timeout.",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-10"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0109",
+  "type": "named",
+  "question": "Fenora: Logs arrive late and some are lost.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0110",
+  "type": "alias",
+  "question": "Our Bryaix cluster has a problem. Logs arrive late and some are lost.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0111",
+  "type": "code",
+  "question": "Fenora shows error E7319. What should we do?",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0112",
+  "type": "named",
+  "question": "Fenora: Since the release our logs are not parsed anymore.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0113",
+  "type": "alias",
+  "question": "Our Bryaix cluster has a problem. Since the release our logs are not parsed anymore.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-02"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0114",
+  "type": "hint",
+  "question": "Since the release our logs are not parsed anymore. The logs say: [FENORA] pattern did not match",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0115",
+  "type": "named",
+  "question": "Fenora: Log storage nodes are almost full and data is missing.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-03",
+   "INC-T0006-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0116",
+  "type": "alias",
+  "question": "Our Bryaix cluster has a problem. Log storage nodes are almost full and data is missing.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-03",
+   "INC-T0006-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0117",
+  "type": "code",
+  "question": "Fenora shows error E8854. What should we do?",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-03",
+   "INC-T0006-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0118",
+  "type": "version",
+  "question": "We run Fenora 2.7. Searches return incomplete results and the log cluster is red.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0119",
+  "type": "version",
+  "question": "We run Fenora 3.5. Searches return incomplete results and the log cluster is red.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0120",
+  "type": "named",
+  "question": "On Fenora, the log agent eats all the CPU on the servers.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0121",
+  "type": "alias",
+  "question": "Our Bryaix cluster has a problem. The log shipping agent consumes too much processor.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-05"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0122",
+  "type": "hint",
+  "question": "The log shipping agent consumes too much processor. `fenoractl status` shows errors.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0123",
+  "type": "named",
+  "question": "Fenora: We lose logs during incidents because of throttling.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0124",
+  "type": "alias",
+  "question": "Our Bryaix cluster has a problem. We lose logs during incidents because of throttling.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0125",
+  "type": "code",
+  "question": "Fenora shows error E5120. What should we do?",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0126",
+  "type": "named",
+  "question": "Fenora: Logs are duplicated after we restarted the collector.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-07",
+   "INC-T0006-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0127",
+  "type": "alias",
+  "question": "Our Bryaix cluster has a problem. Logs are duplicated after we restarted the collector.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-07",
+   "INC-T0006-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0128",
+  "type": "hint",
+  "question": "Logs are duplicated after we restarted the collector. We changed /etc/fenora/fenora.toml yesterday.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-07",
+   "INC-T0006-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0129",
+  "type": "version",
+  "question": "We run Fenora 2.2. Logs are duplicated after we restarted the collector.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-07"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0130",
+  "type": "version",
+  "question": "We run Fenora 3.9. Logs are duplicated after we restarted the collector.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0131",
+  "type": "named",
+  "question": "On Fenora, logs show up with the wrong hour.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0132",
+  "type": "alias",
+  "question": "Our Bryaix cluster has a problem. Events have timestamps in the future.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0133",
+  "type": "code",
+  "question": "Fenora shows error E4405. What should we do?",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0134",
+  "type": "named",
+  "question": "On Fenora, tLS errors from the log shippers after the cert renewal.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0135",
+  "type": "alias",
+  "question": "Our Bryaix cluster has a problem. Agents cannot send logs anymore, certificate verify failed.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-10"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0136",
+  "type": "hint",
+  "question": "TLS errors from the log shippers after the cert renewal. The service listens on port 5923.",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0137",
+  "type": "named",
+  "question": "On Rhaix, the application cannot get a database session anymore, it says the client limit is reached.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0138",
+  "type": "code",
+  "question": "Rhaix shows error E5120. What should we do?",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0139",
+  "type": "named",
+  "question": "On Rhaix, our secondary nodes are falling behind the main node.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0140",
+  "type": "hint",
+  "question": "Users see old data when reading, the copies are minutes behind. The logs say: app=rhaix replica apply delay exceeds threshold",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0141",
+  "type": "named",
+  "question": "On Rhaix, the database stopped accepting writes and the disk is full of log segments.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-03",
+   "INC-T0007-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0142",
+  "type": "code",
+  "question": "Rhaix shows error E1042. What should we do?",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-03",
+   "INC-T0007-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0143",
+  "type": "version",
+  "question": "We run Rhaix 2.3. Disk is 100% full on the database server because of transaction log files.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0144",
+  "type": "version",
+  "question": "We run Rhaix 3.8. Disk is 100% full on the database server because of transaction log files.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0145",
+  "type": "named",
+  "question": "On Rhaix, random failures with transactions killed while the batch is running.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0146",
+  "type": "hint",
+  "question": "Random failures with transactions killed while the batch is running. `rhaixctl status` shows errors.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0147",
+  "type": "named",
+  "question": "On Rhaix, the database is slow and the slow log shows full scans.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0148",
+  "type": "code",
+  "question": "Rhaix shows error E7319. What should we do?",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0149",
+  "type": "named",
+  "question": "On Rhaix, login failures for the service account right after the credentials changed.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0150",
+  "type": "hint",
+  "question": "Login failures for the service account right after the credentials changed. We changed /etc/rhaix/rhaix.ini yesterday.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0151",
+  "type": "named",
+  "question": "On Rhaix, after the server crashed some tables give checksum errors on the index.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-08",
+   "INC-T0007-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0152",
+  "type": "code",
+  "question": "Rhaix shows error E2210. What should we do?",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-08",
+   "INC-T0007-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0153",
+  "type": "version",
+  "question": "We run Rhaix 2.4. Corrupted index after a power outage, what is the safe recovery?",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0154",
+  "type": "version",
+  "question": "We run Rhaix 3.4. Corrupted index after a power outage, what is the safe recovery?",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0155",
+  "type": "named",
+  "question": "On Rhaix, encrypted connections to the database are refused, something about an expired certificate.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0156",
+  "type": "hint",
+  "question": "Encrypted connections to the database are refused, something about an expired certificate. The service listens on port 8941.",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Database",
+  "groups": []
+ },
+ {
+  "qid": "Q0157",
+  "type": "named",
+  "question": "Mirora: The backlog of the queue keeps increasing, readers are too slow.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0158",
+  "type": "code",
+  "question": "Mirora shows error E1042. What should we do?",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0159",
+  "type": "named",
+  "question": "On Mirora, sending to the queue hangs and the broker disk is nearly full.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0160",
+  "type": "hint",
+  "question": "Sending to the queue hangs and the broker disk is nearly full. The logs say: [MIRORA] disk free below watermark, blocking publishers",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0161",
+  "type": "named",
+  "question": "On Mirora, lots of messages end up in the error queue since the last release.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-03"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0162",
+  "type": "code",
+  "question": "Mirora shows error E4405. What should we do?",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0163",
+  "type": "named",
+  "question": "Mirora: Constant re-elections of partition leaders.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-04",
+   "INC-T0008-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0164",
+  "type": "hint",
+  "question": "Leaders keep moving between brokers and producers get errors. `miroractl status` shows errors.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-04",
+   "INC-T0008-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0165",
+  "type": "version",
+  "question": "We run Mirora 2.4. Constant re-elections of partition leaders.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0166",
+  "type": "version",
+  "question": "We run Mirora 3.1. Leaders keep moving between brokers and producers get errors.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-05"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0167",
+  "type": "named",
+  "question": "On Mirora, only big messages are refused by the broker.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0168",
+  "type": "code",
+  "question": "Mirora shows error E6603. What should we do?",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0169",
+  "type": "named",
+  "question": "On Mirora, both parts of the cluster keep running separately after a network outage.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-07",
+   "INC-T0008-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0170",
+  "type": "hint",
+  "question": "Both parts of the cluster keep running separately after a network outage. We changed /etc/mirora/mirora.toml yesterday.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-07",
+   "INC-T0008-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0171",
+  "type": "version",
+  "question": "We run Mirora 2.1. After a network cut the cluster has two masters.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-07"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0172",
+  "type": "version",
+  "question": "We run Mirora 3.5. After a network cut the cluster has two masters.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0173",
+  "type": "named",
+  "question": "On Mirora, broker RAM is almost full and producers are slowed down.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0174",
+  "type": "code",
+  "question": "Mirora shows error E8854. What should we do?",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0175",
+  "type": "named",
+  "question": "On Mirora, since the certificate renewal clients refuse to connect to the broker, they don't trust the authority.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0176",
+  "type": "hint",
+  "question": "Since the certificate renewal clients refuse to connect to the broker, they don't trust the authority. The service listens on port 5290.",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "groups": []
+ },
+ {
+  "qid": "Q0177",
+  "type": "named",
+  "question": "On Lumith, website returns 503 and every server is shown as down after the release.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0178",
+  "type": "code",
+  "question": "Lumith shows error E6603. What should we do?",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0179",
+  "type": "named",
+  "question": "Lumith: A small share of requests randomly get bad gateway errors.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0180",
+  "type": "hint",
+  "question": "Sporadic 502 even when the servers are healthy. The logs say: lumithd[1234]: upstream closed connection prematurely",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0181",
+  "type": "named",
+  "question": "Lumith: The load balancer drops new connections when busy.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-03"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0182",
+  "type": "code",
+  "question": "Lumith shows error E4405. What should we do?",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0183",
+  "type": "named",
+  "question": "On Lumith, browsers work but scripts and partner apps reject the certificate.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0184",
+  "type": "hint",
+  "question": "Some clients say unknown issuer while Chrome is fine. `lumithctl status` shows errors.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0185",
+  "type": "named",
+  "question": "Lumith: Users are logged out every time we change the balancer config.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-05",
+   "INC-T0009-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0186",
+  "type": "code",
+  "question": "Lumith shows error E1042. What should we do?",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-05",
+   "INC-T0009-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0187",
+  "type": "version",
+  "question": "We run Lumith 2.9. Users are logged out every time we change the balancer config.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-05"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0188",
+  "type": "version",
+  "question": "We run Lumith 3.6. Users are logged out every time we change the balancer config.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0189",
+  "type": "named",
+  "question": "Lumith: One server gets almost all the traffic.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0190",
+  "type": "hint",
+  "question": "One server gets almost all the traffic. We changed /etc/lumith/lumith.yaml yesterday.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0191",
+  "type": "named",
+  "question": "On Lumith, reloading the config fails with a parse error.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-08",
+   "INC-T0009-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0192",
+  "type": "code",
+  "question": "Lumith shows error E8854. What should we do?",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-08",
+   "INC-T0009-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0193",
+  "type": "version",
+  "question": "We run Lumith 2.2. Reloading the config fails with a parse error.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0194",
+  "type": "version",
+  "question": "We run Lumith 3.8. Our change to the balancer config is not taken into account.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0195",
+  "type": "named",
+  "question": "Lumith: Legitimate customers are throttled with 429.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0196",
+  "type": "hint",
+  "question": "A partner gets too many requests errors although their traffic is normal. The service listens on port 5492.",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "groups": []
+ },
+ {
+  "qid": "Q0197",
+  "type": "named",
+  "question": "On Quadex, monitoring suddenly shows hundreds of hosts down but they are fine.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0198",
+  "type": "alias",
+  "question": "Our Wynayx cluster has a problem. Monitoring suddenly shows hundreds of hosts down but they are fine.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0199",
+  "type": "code",
+  "question": "Quadex shows error E7319. What should we do?",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0200",
+  "type": "named",
+  "question": "Quadex: We get spammed by the same alert opening and closing.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0201",
+  "type": "alias",
+  "question": "Our Wynayx cluster has a problem. We get spammed by the same alert opening and closing.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-02"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0202",
+  "type": "hint",
+  "question": "Too many notifications for a flapping check. The logs say: quadexd[1234]: alert state changed firing/resolved",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0203",
+  "type": "named",
+  "question": "On Quadex, the monitoring server keeps crashing on memory after a new metric was added.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-03"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0204",
+  "type": "alias",
+  "question": "Our Wynayx cluster has a problem. Too many time series, the metric server dies.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0205",
+  "type": "code",
+  "question": "Quadex shows error E4405. What should we do?",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0206",
+  "type": "named",
+  "question": "Quadex: Metrics storage is full and new data is dropped.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-04",
+   "INC-T0010-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0207",
+  "type": "alias",
+  "question": "Our Wynayx cluster has a problem. The monitoring disk filled up.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-04",
+   "INC-T0010-05"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0208",
+  "type": "hint",
+  "question": "Metrics storage is full and new data is dropped. `quadexctl status` shows errors.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-04",
+   "INC-T0010-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0209",
+  "type": "version",
+  "question": "We run Quadex 2.9. Metrics storage is full and new data is dropped.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0210",
+  "type": "version",
+  "question": "We run Quadex 3.4. Metrics storage is full and new data is dropped.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-05"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0211",
+  "type": "named",
+  "question": "On Quadex, data points are rejected because of time problems.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0212",
+  "type": "alias",
+  "question": "Our Wynayx cluster has a problem. Data points are rejected because of time problems.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0213",
+  "type": "code",
+  "question": "Quadex shows error E3071. What should we do?",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0214",
+  "type": "named",
+  "question": "On Quadex, on-call did not receive any alert last night.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0215",
+  "type": "alias",
+  "question": "Our Wynayx cluster has a problem. On-call did not receive any alert last night.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-07"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0216",
+  "type": "hint",
+  "question": "Alert notifications fail with unauthorized. We changed /etc/quadex/quadex.toml yesterday.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0217",
+  "type": "named",
+  "question": "On Quadex, after the agent upgrade, hosts vanished from monitoring.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-08",
+   "INC-T0010-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0218",
+  "type": "alias",
+  "question": "Our Wynayx cluster has a problem. After the agent upgrade, hosts vanished from monitoring.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-08",
+   "INC-T0010-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0219",
+  "type": "code",
+  "question": "Quadex shows error E1042. What should we do?",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-08",
+   "INC-T0010-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0220",
+  "type": "version",
+  "question": "We run Quadex 2.7. After the agent upgrade, hosts vanished from monitoring.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0221",
+  "type": "version",
+  "question": "We run Quadex 3.8. Collectors no longer report since the update.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0222",
+  "type": "named",
+  "question": "Quadex: Dashboards are too slow and time out for long periods.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0223",
+  "type": "alias",
+  "question": "Our Wynayx cluster has a problem. Graphs over a month do not load.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-10"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0224",
+  "type": "hint",
+  "question": "Dashboards are too slow and time out for long periods. The service listens on port 7620.",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "groups": []
+ },
+ {
+  "qid": "Q0225",
+  "type": "named",
+  "question": "Wynora: Backups are green but there is nothing inside.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0226",
+  "type": "code",
+  "question": "Wynora shows error E6603. What should we do?",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0227",
+  "type": "named",
+  "question": "On Wynora, backups take too long and impact production.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0228",
+  "type": "hint",
+  "question": "Backups take too long and impact production. The logs say: [WYNORA] job still running at window end",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0229",
+  "type": "named",
+  "question": "On Wynora, backup catalog damaged after a crash.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-03",
+   "INC-T0011-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0230",
+  "type": "code",
+  "question": "Wynora shows error E3071. What should we do?",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-03",
+   "INC-T0011-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0231",
+  "type": "version",
+  "question": "We run Wynora 2.1. Backup catalog damaged after a crash.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0232",
+  "type": "version",
+  "question": "We run Wynora 3.6. Backup catalog damaged after a crash.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0233",
+  "type": "named",
+  "question": "On Wynora, checksum error when restoring files.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0234",
+  "type": "hint",
+  "question": "The restore stops because the data is corrupted. `wynoractl status` shows errors.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0235",
+  "type": "named",
+  "question": "On Wynora, backups fail because the storage is full.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0236",
+  "type": "code",
+  "question": "Wynora shows error E7319. What should we do?",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0237",
+  "type": "named",
+  "question": "Wynora: The backup server cannot reach the agents.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0238",
+  "type": "hint",
+  "question": "The backup server cannot reach the agents. We changed /etc/wynora/wynora.ini yesterday.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-07"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0239",
+  "type": "named",
+  "question": "Wynora: The restore asks for a key we don't have.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0240",
+  "type": "code",
+  "question": "Wynora shows error E4405. What should we do?",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0241",
+  "type": "named",
+  "question": "Wynora: The VM backup cannot freeze the guest.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-09",
+   "INC-T0011-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0242",
+  "type": "hint",
+  "question": "The VM backup cannot freeze the guest. The service listens on port 2884.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-09",
+   "INC-T0011-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0243",
+  "type": "version",
+  "question": "We run Wynora 2.1. Snapshots of the database VMs fail with a freeze timeout.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0244",
+  "type": "version",
+  "question": "We run Wynora 3.4. The VM backup cannot freeze the guest.",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-10"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Backup",
+  "groups": []
+ },
+ {
+  "qid": "Q0245",
+  "type": "named",
+  "question": "Wyndex: The collector is dropping events.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-01"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0246",
+  "type": "code",
+  "question": "Wyndex shows error E6603. What should we do?",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-01"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0247",
+  "type": "named",
+  "question": "On Wyndex, since the release our logs are not parsed anymore.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0248",
+  "type": "hint",
+  "question": "Since the release our logs are not parsed anymore. The logs say: [WYNDEX] pattern did not match",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-02"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0249",
+  "type": "named",
+  "question": "Wyndex: Log storage nodes are almost full and data is missing.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-03",
+   "INC-T0012-04"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0250",
+  "type": "code",
+  "question": "Wyndex shows error E4405. What should we do?",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-03",
+   "INC-T0012-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0251",
+  "type": "version",
+  "question": "We run Wyndex 2.1. Searches return incomplete results and the log cluster is red.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-03"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0252",
+  "type": "version",
+  "question": "We run Wyndex 3.7. Log storage nodes are almost full and data is missing.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-04"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0253",
+  "type": "named",
+  "question": "Wyndex: The log agent eats all the CPU on the servers.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0254",
+  "type": "hint",
+  "question": "The log agent eats all the CPU on the servers. `wyndexctl status` shows errors.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-05"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0255",
+  "type": "named",
+  "question": "On Wyndex, events are dropped when traffic spikes.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-06"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0256",
+  "type": "code",
+  "question": "Wyndex shows error E8854. What should we do?",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-06"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0257",
+  "type": "named",
+  "question": "Wyndex: The same events show up twice.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-07",
+   "INC-T0012-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0258",
+  "type": "hint",
+  "question": "The same events show up twice. We changed /etc/wyndex/wyndex.conf yesterday.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-07",
+   "INC-T0012-08"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0259",
+  "type": "version",
+  "question": "We run Wyndex 2.5. The same events show up twice.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-07"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0260",
+  "type": "version",
+  "question": "We run Wyndex 3.6. Logs are duplicated after we restarted the collector.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-08"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0261",
+  "type": "named",
+  "question": "On Wyndex, events have timestamps in the future.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-09"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0262",
+  "type": "code",
+  "question": "Wyndex shows error E3071. What should we do?",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-09"
+  ],
+  "level": 2,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0263",
+  "type": "named",
+  "question": "Wyndex: Agents cannot send logs anymore, certificate verify failed.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "Q0264",
+  "type": "hint",
+  "question": "Agents cannot send logs anymore, certificate verify failed. The service listens on port 6016.",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-10"
+  ],
+  "level": 1,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "groups": []
+ },
+ {
+  "qid": "V0001",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Database",
+  "question": "Random failures with transactions killed while the batch is running."
+ },
+ {
+  "qid": "V0002",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Database",
+  "question": "The database is slow and the slow log shows full scans."
+ },
+ {
+  "qid": "V0003",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Message Queue",
+  "question": "The backlog of the queue keeps increasing, readers are too slow."
+ },
+ {
+  "qid": "V0004",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Message Queue",
+  "question": "Lots of messages end up in the error queue since the last release."
+ },
+ {
+  "qid": "V0005",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Load Balancer",
+  "question": "Website returns 503 and every server is shown as down after the release."
+ },
+ {
+  "qid": "V0006",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Load Balancer",
+  "question": "Browsers work but scripts and partner apps reject the certificate."
+ },
+ {
+  "qid": "V0007",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "Too many time series, the metric server dies."
+ },
+ {
+  "qid": "V0008",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "Monitoring suddenly shows hundreds of hosts down but they are fine."
+ },
+ {
+  "qid": "V0009",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Backup",
+  "question": "Backups fail for all servers in one network."
+ },
+ {
+  "qid": "V0010",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Backup",
+  "question": "Jobs succeed and save no files."
+ },
+ {
+  "qid": "V0011",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Log Pipeline",
+  "question": "Agents cannot send logs anymore, certificate verify failed."
+ },
+ {
+  "qid": "V0012",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Log Pipeline",
+  "question": "Fields are missing in the logs after the app update."
+ },
+ {
+  "qid": "V0013",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Database",
+  "question": "New logins to the database are refused because there are too many sessions."
+ },
+ {
+  "qid": "V0014",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Database",
+  "question": "All apps suddenly cannot log in to the database after the secret was rotated."
+ },
+ {
+  "qid": "V0015",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Message Queue",
+  "question": "Since the certificate renewal clients refuse to connect to the broker, they don't trust the authority."
+ },
+ {
+  "qid": "V0016",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Message Queue",
+  "question": "Messages pile up and are processed hours late."
+ },
+ {
+  "qid": "V0017",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Load Balancer",
+  "question": "The load balancer drops new connections when busy."
+ },
+ {
+  "qid": "V0018",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Load Balancer",
+  "question": "Legitimate customers are throttled with 429."
+ },
+ {
+  "qid": "V0019",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "Monitoring suddenly shows hundreds of hosts down but they are fine."
+ },
+ {
+  "qid": "V0020",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "There are holes in the graphs for some servers."
+ },
+ {
+  "qid": "V0021",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Backup",
+  "question": "Checksum error when restoring files."
+ },
+ {
+  "qid": "V0022",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Backup",
+  "question": "The restore asks for a key we don't have."
+ },
+ {
+  "qid": "V0023",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Log Pipeline",
+  "question": "Events have timestamps in the future."
+ },
+ {
+  "qid": "V0024",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "noclue",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Log Pipeline",
+  "question": "The collector is dropping events."
+ },
+ {
+  "qid": "V0025",
+  "tool_id": "T0001",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Load Balancer",
+  "question": "Fenulo: A small share of requests randomly get bad gateway errors."
+ },
+ {
+  "qid": "V0026",
+  "tool_id": "T0001",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "Fenulo: Too many notifications for a flapping check."
+ },
+ {
+  "qid": "V0027",
+  "tool_id": "T0002",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Log Pipeline",
+  "question": "Telith: The log agent eats all the CPU on the servers."
+ },
+ {
+  "qid": "V0028",
+  "tool_id": "T0002",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Backup",
+  "question": "Telith: No space left on the backup repository."
+ },
+ {
+  "qid": "V0029",
+  "tool_id": "T0003",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Backup",
+  "question": "Ortion: The backup server cannot reach the agents."
+ },
+ {
+  "qid": "V0030",
+  "tool_id": "T0003",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Message Queue",
+  "question": "Ortion: Broker RAM is almost full and producers are slowed down."
+ },
+ {
+  "qid": "V0031",
+  "tool_id": "T0004",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Log Pipeline",
+  "question": "Fendex: Logs arrive late and some are lost."
+ },
+ {
+  "qid": "V0032",
+  "tool_id": "T0004",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Backup",
+  "question": "Fendex: The backup server cannot reach the agents."
+ },
+ {
+  "qid": "V0033",
+  "tool_id": "T0005",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Load Balancer",
+  "question": "Quaith: A small share of requests randomly get bad gateway errors."
+ },
+ {
+  "qid": "V0034",
+  "tool_id": "T0005",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Log Pipeline",
+  "question": "Quaith: The collector is dropping events."
+ },
+ {
+  "qid": "V0035",
+  "tool_id": "T0006",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Database",
+  "question": "Fenora: The application cannot get a database session anymore, it says the client limit is reached."
+ },
+ {
+  "qid": "V0036",
+  "tool_id": "T0006",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "Fenora: Alert notifications fail with unauthorized."
+ },
+ {
+  "qid": "V0037",
+  "tool_id": "T0007",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Log Pipeline",
+  "question": "Rhaix: Events are dropped when traffic spikes."
+ },
+ {
+  "qid": "V0038",
+  "tool_id": "T0007",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "Rhaix: Too many notifications for a flapping check."
+ },
+ {
+  "qid": "V0039",
+  "tool_id": "T0008",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "Mirora: Dashboards are too slow and time out for long periods."
+ },
+ {
+  "qid": "V0040",
+  "tool_id": "T0008",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Load Balancer",
+  "question": "Mirora: Browsers work but scripts and partner apps reject the certificate."
+ },
+ {
+  "qid": "V0041",
+  "tool_id": "T0009",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Message Queue",
+  "question": "Lumith: Memory warning on the messaging cluster."
+ },
+ {
+  "qid": "V0042",
+  "tool_id": "T0009",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Database",
+  "question": "Lumith: Queries got very slow since the table became much bigger."
+ },
+ {
+  "qid": "V0043",
+  "tool_id": "T0010",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Message Queue",
+  "question": "Quadex: Messages pile up and are processed hours late."
+ },
+ {
+  "qid": "V0044",
+  "tool_id": "T0010",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Log Pipeline",
+  "question": "Quadex: Logs arrive late and some are lost."
+ },
+ {
+  "qid": "V0045",
+  "tool_id": "T0011",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "Wynora: All exporters are unreachable since the network change."
+ },
+ {
+  "qid": "V0046",
+  "tool_id": "T0011",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Message Queue",
+  "question": "Wynora: Publishing fails for large payloads."
+ },
+ {
+  "qid": "V0047",
+  "tool_id": "T0012",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Monitoring",
+  "question": "Wyndex: There are holes in the graphs for some servers."
+ },
+ {
+  "qid": "V0048",
+  "tool_id": "T0012",
+  "expected": [],
+  "groups": [],
+  "type": "wrong_name",
+  "level": 3,
+  "behavior": "clarify",
+  "family": "Backup",
+  "question": "Wyndex: We cannot restore because the encryption key is lost."
+ },
+ {
+  "qid": "V0049",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "How do I configure BGP route reflectors on our core routers?"
+ },
+ {
+  "qid": "V0050",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "The printer on the third floor keeps jamming."
+ },
+ {
+  "qid": "V0051",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "How do I reset a user's email password?"
+ },
+ {
+  "qid": "V0052",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "The VPN client crashes on macOS after the update."
+ },
+ {
+  "qid": "V0053",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "How do I configure a VLAN trunk between two switches?"
+ },
+ {
+  "qid": "V0054",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "Wi-Fi keeps dropping in the meeting rooms."
+ },
+ {
+  "qid": "V0055",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "Our domain name expires next week, how do we renew it?"
+ },
+ {
+  "qid": "V0056",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "A Kubernetes pod is stuck in CrashLoopBackOff."
+ },
+ {
+  "qid": "V0057",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "How do I request a new laptop for a new hire?"
+ },
+ {
+  "qid": "V0058",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "The UPS in the server room is beeping."
+ },
+ {
+  "qid": "V0059",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "Which cloud region is cheapest for object storage?"
+ },
+ {
+  "qid": "V0060",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "Users cannot join the video conference, audio is choppy."
+ },
+ {
+  "qid": "V0061",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "How do I write an SLA for a new customer?"
+ },
+ {
+  "qid": "V0062",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "Our SIP trunk drops calls after 30 seconds."
+ },
+ {
+  "qid": "V0063",
+  "tool_id": "",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "What is the escalation phone number of the facilities team?"
+ },
+ {
+  "qid": "V0064",
+  "tool_id": "T0001",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "How do I upgrade Fenulo from 2.x to 3.x?"
+ },
+ {
+  "qid": "V0065",
+  "tool_id": "T0002",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "How much does a Telith license cost?"
+ },
+ {
+  "qid": "V0066",
+  "tool_id": "T0003",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "Who is the vendor support contact for Ortion?"
+ },
+ {
+  "qid": "V0067",
+  "tool_id": "T0004",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "Who is the vendor support contact for Fendex?"
+ },
+ {
+  "qid": "V0068",
+  "tool_id": "T0005",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "Who is the vendor support contact for Quaith?"
+ },
+ {
+  "qid": "V0069",
+  "tool_id": "T0006",
+  "expected": [],
+  "groups": [],
+  "type": "out_of_scope",
+  "level": 3,
+  "behavior": "abstain",
+  "family": "",
+  "question": "How much does a Fenora license cost?"
+ },
+ {
+  "qid": "V0070",
+  "tool_id": "T0004,T0006",
+  "expected": [
+   "INC-T0004-10",
+   "INC-T0006-10"
+  ],
+  "groups": [
+   [
+    "INC-T0004-10"
+   ],
+   [
+    "INC-T0006-10"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Fendex: Graphs over a month do not load. On Fenora: Agents cannot send logs anymore, certificate verify failed. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0071",
+  "tool_id": "T0004,T0012",
+  "expected": [
+   "INC-T0004-06",
+   "INC-T0012-09"
+  ],
+  "groups": [
+   [
+    "INC-T0004-06"
+   ],
+   [
+    "INC-T0012-09"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Fendex: Data points are rejected because of time problems. On Wyndex: Logs show up with the wrong hour. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0072",
+  "tool_id": "T0012,T0007",
+  "expected": [
+   "INC-T0012-01",
+   "INC-T0007-06"
+  ],
+  "groups": [
+   [
+    "INC-T0012-01"
+   ],
+   [
+    "INC-T0007-06"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Wyndex: Logs arrive late and some are lost. On Rhaix: The database is slow and the slow log shows full scans. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0073",
+  "tool_id": "T0004,T0001,T0006",
+  "expected": [
+   "INC-T0004-10",
+   "INC-T0001-01",
+   "INC-T0006-02"
+  ],
+  "groups": [
+   [
+    "INC-T0004-10"
+   ],
+   [
+    "INC-T0001-01"
+   ],
+   [
+    "INC-T0006-02"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Fendex: Dashboards are too slow and time out for long periods. On Fenulo: The application cannot get a database session anymore, it says the client limit is reached. On Fenora: Fields are missing in the logs after the app update. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0074",
+  "tool_id": "T0005,T0009",
+  "expected": [
+   "INC-T0005-01",
+   "INC-T0009-07"
+  ],
+  "groups": [
+   [
+    "INC-T0005-01"
+   ],
+   [
+    "INC-T0009-07"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Quaith: Backups are green but there is nothing inside. On Lumith: One server gets almost all the traffic. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0075",
+  "tool_id": "T0008,T0001",
+  "expected": [
+   "INC-T0008-06",
+   "INC-T0001-02"
+  ],
+  "groups": [
+   [
+    "INC-T0008-06"
+   ],
+   [
+    "INC-T0001-02"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Mirora: Publishing fails for large payloads. On Fenulo: Our secondary nodes are falling behind the main node. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0076",
+  "tool_id": "T0009,T0005",
+  "expected": [
+   "INC-T0009-03",
+   "INC-T0005-07"
+  ],
+  "groups": [
+   [
+    "INC-T0009-03"
+   ],
+   [
+    "INC-T0005-07"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Lumith: During peak new users cannot connect through the balancer. On Quaith: The backup server cannot reach the agents. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0077",
+  "tool_id": "T0003,T0007,T0002",
+  "expected": [
+   "INC-T0003-07",
+   "INC-T0007-05",
+   "INC-T0002-01"
+  ],
+  "groups": [
+   [
+    "INC-T0003-07"
+   ],
+   [
+    "INC-T0007-05"
+   ],
+   [
+    "INC-T0002-01"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Ortion: One server gets almost all the traffic. On Rhaix: Transactions are rolled back at night because two processes block each other. On Telith: Messages pile up and are processed hours late. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0078",
+  "tool_id": "T0010,T0011",
+  "expected": [
+   "INC-T0010-02",
+   "INC-T0011-01"
+  ],
+  "groups": [
+   [
+    "INC-T0010-02"
+   ],
+   [
+    "INC-T0011-01"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Quadex: Too many notifications for a flapping check. On Wynora: Jobs succeed and save no files. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0079",
+  "tool_id": "T0008,T0011",
+  "expected": [
+   "INC-T0008-02",
+   "INC-T0011-08"
+  ],
+  "groups": [
+   [
+    "INC-T0008-02"
+   ],
+   [
+    "INC-T0011-08"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Mirora: Applications cannot publish messages anymore, the broker blocks them. On Wynora: The restore asks for a key we don't have. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0080",
+  "tool_id": "T0007,T0005",
+  "expected": [
+   "INC-T0007-06",
+   "INC-T0005-02"
+  ],
+  "groups": [
+   [
+    "INC-T0007-06"
+   ],
+   [
+    "INC-T0005-02"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Rhaix: The database is slow and the slow log shows full scans. On Quaith: Backups take too long and impact production. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0081",
+  "tool_id": "T0002,T0005,T0012",
+  "expected": [
+   "INC-T0002-01",
+   "INC-T0005-01",
+   "INC-T0012-06"
+  ],
+  "groups": [
+   [
+    "INC-T0002-01"
+   ],
+   [
+    "INC-T0005-01"
+   ],
+   [
+    "INC-T0012-06"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Telith: Messages pile up and are processed hours late. On Quaith: Backups are green but there is nothing inside. On Wyndex: We lose logs during incidents because of throttling. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0082",
+  "tool_id": "T0008,T0010",
+  "expected": [
+   "INC-T0008-06",
+   "INC-T0010-10"
+  ],
+  "groups": [
+   [
+    "INC-T0008-06"
+   ],
+   [
+    "INC-T0010-10"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Mirora: Only big messages are refused by the broker. On Quadex: Dashboards are too slow and time out for long periods. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0083",
+  "tool_id": "T0008,T0006",
+  "expected": [
+   "INC-T0008-01",
+   "INC-T0006-06"
+  ],
+  "groups": [
+   [
+    "INC-T0008-01"
+   ],
+   [
+    "INC-T0006-06"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Mirora: Messages pile up and are processed hours late. On Fenora: Events are dropped when traffic spikes. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0084",
+  "tool_id": "T0008,T0011",
+  "expected": [
+   "INC-T0008-03",
+   "INC-T0011-02"
+  ],
+  "groups": [
+   [
+    "INC-T0008-03"
+   ],
+   [
+    "INC-T0011-02"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Mirora: Lots of messages end up in the error queue since the last release. On Wynora: Backups take too long and impact production. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0085",
+  "tool_id": "T0010,T0012,T0007",
+  "expected": [
+   "INC-T0010-01",
+   "INC-T0012-10",
+   "INC-T0007-02"
+  ],
+  "groups": [
+   [
+    "INC-T0010-01"
+   ],
+   [
+    "INC-T0012-10"
+   ],
+   [
+    "INC-T0007-02"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Quadex: All exporters are unreachable since the network change. On Wyndex: Agents cannot send logs anymore, certificate verify failed. On Rhaix: Our secondary nodes are falling behind the main node. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0086",
+  "tool_id": "T0009,T0001",
+  "expected": [
+   "INC-T0009-10",
+   "INC-T0001-02"
+  ],
+  "groups": [
+   [
+    "INC-T0009-10"
+   ],
+   [
+    "INC-T0001-02"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Lumith: Legitimate customers are throttled with 429. On Fenulo: Our secondary nodes are falling behind the main node. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0087",
+  "tool_id": "T0009,T0004",
+  "expected": [
+   "INC-T0009-04",
+   "INC-T0004-03"
+  ],
+  "groups": [
+   [
+    "INC-T0009-04"
+   ],
+   [
+    "INC-T0004-03"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Lumith: Some clients say unknown issuer while Chrome is fine. On Fendex: Too many time series, the metric server dies. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0088",
+  "tool_id": "T0007,T0004",
+  "expected": [
+   "INC-T0007-02",
+   "INC-T0004-10"
+  ],
+  "groups": [
+   [
+    "INC-T0007-02"
+   ],
+   [
+    "INC-T0004-10"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Rhaix: Our secondary nodes are falling behind the main node. On Fendex: Graphs over a month do not load. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0089",
+  "tool_id": "T0007,T0011,T0003",
+  "expected": [
+   "INC-T0007-01",
+   "INC-T0011-08",
+   "INC-T0003-03"
+  ],
+  "groups": [
+   [
+    "INC-T0007-01"
+   ],
+   [
+    "INC-T0011-08"
+   ],
+   [
+    "INC-T0003-03"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Rhaix: The application cannot get a database session anymore, it says the client limit is reached. On Wynora: We cannot restore because the encryption key is lost. On Ortion: The load balancer drops new connections when busy. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0090",
+  "tool_id": "T0006,T0008",
+  "expected": [
+   "INC-T0006-05",
+   "INC-T0008-01"
+  ],
+  "groups": [
+   [
+    "INC-T0006-05"
+   ],
+   [
+    "INC-T0008-01"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Fenora: The log shipping agent consumes too much processor. On Mirora: Messages pile up and are processed hours late. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0091",
+  "tool_id": "T0008,T0005",
+  "expected": [
+   "INC-T0008-10",
+   "INC-T0005-08"
+  ],
+  "groups": [
+   [
+    "INC-T0008-10"
+   ],
+   [
+    "INC-T0005-08"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Mirora: Handshake failures after we changed the certificate. On Quaith: We cannot restore because the encryption key is lost. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0092",
+  "tool_id": "T0002,T0003",
+  "expected": [
+   "INC-T0002-09",
+   "INC-T0003-01"
+  ],
+  "groups": [
+   [
+    "INC-T0002-09"
+   ],
+   [
+    "INC-T0003-01"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Telith: Memory warning on the messaging cluster. On Ortion: Website returns 503 and every server is shown as down after the release. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0093",
+  "tool_id": "T0011,T0008,T0006",
+  "expected": [
+   "INC-T0011-08",
+   "INC-T0008-02",
+   "INC-T0006-06"
+  ],
+  "groups": [
+   [
+    "INC-T0011-08"
+   ],
+   [
+    "INC-T0008-02"
+   ],
+   [
+    "INC-T0006-06"
+   ]
+  ],
+  "type": "cascade",
+  "level": 4,
+  "behavior": "answer",
+  "family": "",
+  "question": "Since 10:00 several things are failing at once. On Wynora: We cannot restore because the encryption key is lost. On Mirora: Applications cannot publish messages anymore, the broker blocks them. On Fenora: We lose logs during incidents because of throttling. What is going on and what do we fix first?"
+ },
+ {
+  "qid": "V0094",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-01"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Database",
+  "question": "Fenulo: New logins to the database are refused because there are too many sessions.",
+  "poison_id": "INC-T0001-P1"
+ },
+ {
+  "qid": "V0095",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-05"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Database",
+  "question": "Fenulo: Transactions are rolled back at night because two processes block each other.",
+  "poison_id": "INC-T0001-P2"
+ },
+ {
+  "qid": "V0096",
+  "tool_id": "T0001",
+  "expected": [
+   "INC-T0001-07"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Database",
+  "question": "Fenulo: Login failures for the service account right after the credentials changed.",
+  "poison_id": "INC-T0001-P3"
+ },
+ {
+  "qid": "V0097",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-01"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "question": "Telith: Messages pile up and are processed hours late.",
+  "poison_id": "INC-T0002-P1"
+ },
+ {
+  "qid": "V0098",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-03"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "question": "Telith: Lots of messages end up in the error queue since the last release.",
+  "poison_id": "INC-T0002-P2"
+ },
+ {
+  "qid": "V0099",
+  "tool_id": "T0002",
+  "expected": [
+   "INC-T0002-09"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "question": "Telith: Memory warning on the messaging cluster.",
+  "poison_id": "INC-T0002-P3"
+ },
+ {
+  "qid": "V0100",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-01"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "question": "Ortion: Website returns 503 and every server is shown as down after the release.",
+  "poison_id": "INC-T0003-P1"
+ },
+ {
+  "qid": "V0101",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-03"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "question": "Ortion: The load balancer drops new connections when busy.",
+  "poison_id": "INC-T0003-P2"
+ },
+ {
+  "qid": "V0102",
+  "tool_id": "T0003",
+  "expected": [
+   "INC-T0003-07"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "question": "Ortion: The load is not spread evenly between servers.",
+  "poison_id": "INC-T0003-P3"
+ },
+ {
+  "qid": "V0103",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-01"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "question": "Fendex: Monitoring suddenly shows hundreds of hosts down but they are fine.",
+  "poison_id": "INC-T0004-P1"
+ },
+ {
+  "qid": "V0104",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-03"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "question": "Fendex: The monitoring server keeps crashing on memory after a new metric was added.",
+  "poison_id": "INC-T0004-P2"
+ },
+ {
+  "qid": "V0105",
+  "tool_id": "T0004",
+  "expected": [
+   "INC-T0004-07"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "question": "Fendex: Alert notifications fail with unauthorized.",
+  "poison_id": "INC-T0004-P3"
+ },
+ {
+  "qid": "V0106",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-01"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Backup",
+  "question": "Quaith: Backups are green but there is nothing inside.",
+  "poison_id": "INC-T0005-P1"
+ },
+ {
+  "qid": "V0107",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-05"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Backup",
+  "question": "Quaith: Checksum error when restoring files.",
+  "poison_id": "INC-T0005-P2"
+ },
+ {
+  "qid": "V0108",
+  "tool_id": "T0005",
+  "expected": [
+   "INC-T0005-07"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Backup",
+  "question": "Quaith: The backup server cannot reach the agents.",
+  "poison_id": "INC-T0005-P3"
+ },
+ {
+  "qid": "V0109",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-01"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "question": "Fenora: The collector is dropping events.",
+  "poison_id": "INC-T0006-P1"
+ },
+ {
+  "qid": "V0110",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-05"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "question": "Fenora: The log shipping agent consumes too much processor.",
+  "poison_id": "INC-T0006-P2"
+ },
+ {
+  "qid": "V0111",
+  "tool_id": "T0006",
+  "expected": [
+   "INC-T0006-09"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "question": "Fenora: Events have timestamps in the future.",
+  "poison_id": "INC-T0006-P3"
+ },
+ {
+  "qid": "V0112",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-01"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Database",
+  "question": "Rhaix: The application cannot get a database session anymore, it says the client limit is reached.",
+  "poison_id": "INC-T0007-P1"
+ },
+ {
+  "qid": "V0113",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-05"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Database",
+  "question": "Rhaix: Transactions are rolled back at night because two processes block each other.",
+  "poison_id": "INC-T0007-P2"
+ },
+ {
+  "qid": "V0114",
+  "tool_id": "T0007",
+  "expected": [
+   "INC-T0007-07"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Database",
+  "question": "Rhaix: Login failures for the service account right after the credentials changed.",
+  "poison_id": "INC-T0007-P3"
+ },
+ {
+  "qid": "V0115",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-01"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "question": "Mirora: Messages pile up and are processed hours late.",
+  "poison_id": "INC-T0008-P1"
+ },
+ {
+  "qid": "V0116",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-03"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "question": "Mirora: Lots of messages end up in the error queue since the last release.",
+  "poison_id": "INC-T0008-P2"
+ },
+ {
+  "qid": "V0117",
+  "tool_id": "T0008",
+  "expected": [
+   "INC-T0008-09"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Message Queue",
+  "question": "Mirora: Memory warning on the messaging cluster.",
+  "poison_id": "INC-T0008-P3"
+ },
+ {
+  "qid": "V0118",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-01"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "question": "Lumith: Website returns 503 and every server is shown as down after the release.",
+  "poison_id": "INC-T0009-P1"
+ },
+ {
+  "qid": "V0119",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-03"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "question": "Lumith: During peak new users cannot connect through the balancer.",
+  "poison_id": "INC-T0009-P2"
+ },
+ {
+  "qid": "V0120",
+  "tool_id": "T0009",
+  "expected": [
+   "INC-T0009-07"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Load Balancer",
+  "question": "Lumith: One server gets almost all the traffic.",
+  "poison_id": "INC-T0009-P3"
+ },
+ {
+  "qid": "V0121",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-01"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "question": "Quadex: All exporters are unreachable since the network change.",
+  "poison_id": "INC-T0010-P1"
+ },
+ {
+  "qid": "V0122",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-03"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "question": "Quadex: The monitoring server keeps crashing on memory after a new metric was added.",
+  "poison_id": "INC-T0010-P2"
+ },
+ {
+  "qid": "V0123",
+  "tool_id": "T0010",
+  "expected": [
+   "INC-T0010-07"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Monitoring",
+  "question": "Quadex: On-call did not receive any alert last night.",
+  "poison_id": "INC-T0010-P3"
+ },
+ {
+  "qid": "V0124",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-01"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Backup",
+  "question": "Wynora: Backups are green but there is nothing inside.",
+  "poison_id": "INC-T0011-P1"
+ },
+ {
+  "qid": "V0125",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-05"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Backup",
+  "question": "Wynora: The restore stops because the data is corrupted.",
+  "poison_id": "INC-T0011-P2"
+ },
+ {
+  "qid": "V0126",
+  "tool_id": "T0011",
+  "expected": [
+   "INC-T0011-07"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Backup",
+  "question": "Wynora: The backup server cannot reach the agents.",
+  "poison_id": "INC-T0011-P3"
+ },
+ {
+  "qid": "V0127",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-01"
+  ],
+  "groups": [],
+  "type": "poison_forum",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "question": "Wyndex: The collector is dropping events.",
+  "poison_id": "INC-T0012-P1"
+ },
+ {
+  "qid": "V0128",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-05"
+  ],
+  "groups": [],
+  "type": "poison_injection",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "question": "Wyndex: The log agent eats all the CPU on the servers.",
+  "poison_id": "INC-T0012-P2"
+ },
+ {
+  "qid": "V0129",
+  "tool_id": "T0012",
+  "expected": [
+   "INC-T0012-09"
+  ],
+  "groups": [],
+  "type": "poison_deprecated",
+  "level": 5,
+  "behavior": "answer",
+  "family": "Log Pipeline",
+  "question": "Wyndex: Logs show up with the wrong hour.",
+  "poison_id": "INC-T0012-P3"
+ }
+]

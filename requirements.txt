@@ -3,3 +3,4 @@ google-adk[a2a]>=2.16      # ADK + A2A support (tested with 2.16.0)
 mcp>=2.0,<3                # MCP Python SDK v2 (MCPServer). Tested with 2.3.0
 chromadb>=1.0              # local vector DB for RAG (tested with 1.5.9)
 python-dotenv>=1.0
+matplotlib>=3.8          # charts for the v4 benchmark (tested with 3.11.2)
