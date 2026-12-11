@@ -124,7 +124,7 @@ Points à remarquer :
 
 ## 5. Comment le tester
 
-Depuis la racine du repo (`C:\Users\hindb\Desktop\aiops-adk-labs\aiops-adk-labs`), venv activé :
+Depuis la racine du repo (le dossier `aiops-adk-labs` que tu as cloné), venv activé :
 
 ```powershell
 .venv\Scripts\Activate.ps1

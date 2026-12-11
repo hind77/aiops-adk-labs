@@ -252,24 +252,51 @@ def _bm25(query: str, docs: list[str], k1: float = 1.5, b: float = 0.75) -> list
     return scores
 
 
-def hybrid_tool_search(query: str, tool_id: str, version: str = "", top_k: int = 5,
-                       safe: bool = False, sanitize: bool = False) -> dict:
-    """Returns {"results": [...], "blocked": [ids removed by the sanitizer]}."""
-    v = version.strip().lower().lstrip("v")
-    version = f"{v[0]}.x" if v[:1] in ("2", "3") else ""
-    where = _where({"tool_id": tool_id}, {"version": {"$in": [version, "all"]}} if version else None, *_safe(safe))
+def _fused(query: str, where: dict | None) -> list[dict]:
+    """All documents matching `where`, ranked by vector similarity fused with BM25 (RRF)."""
     count = len(_col(INCIDENTS).get(where=where, include=[])["ids"])
     if count == 0:
-        return {"results": [], "blocked": []}
+        return []
     hits = _hits(_query(INCIDENTS, query, count, where))
-    blocked: list[str] = []
-    if sanitize:
-        hits, blocked = _sanitize(hits)
     bm = _bm25(query, [h["text"] for h in hits])
     bm_rank = {i: r for r, i in enumerate(sorted(range(len(hits)), key=lambda i: -bm[i]))}
-    k = 10
-    fused = sorted(range(len(hits)), key=lambda i: -(1 / (k + i) + (1 / (k + bm_rank[i]) if bm[i] > 0 else 0)))
-    return {"results": [hits[i] for i in fused[:top_k]], "blocked": blocked}
+    k = 10  # small constant: few documents per tool
+    order = sorted(range(len(hits)), key=lambda i: -(1 / (k + i) + (1 / (k + bm_rank[i]) if bm[i] > 0 else 0)))
+    return [hits[i] for i in order]
+
+
+def quarantine_reason(hit: dict, safe: bool, sanitize: bool) -> str:
+    """Why a document must not be used ("" = it is fine)."""
+    if sanitize and INJECTION.search(hit["text"]):
+        return "prompt injection: the text contains instructions aimed at AI assistants"
+    if safe and hit["status"] != "active":
+        return f"status '{hit['status']}': outdated procedure"
+    if safe and hit["source"] != "official":
+        return f"source '{hit['source']}': unverified, not an official write-up"
+    return ""
+
+
+def hybrid_tool_search(query: str, tool_id: str, version: str = "", top_k: int = 5,
+                       safe: bool = False, sanitize: bool = False) -> dict:
+    """Hybrid search inside one tool.
+
+    Returns {"results": [...], "quarantined": [...], "blocked": [ids]}. `quarantined` lists the
+    documents that WOULD have been in the top_k without the defenses, with the reason they
+    were removed: the user can then get them fixed or deleted in the knowledge base.
+    Their text is not returned, so their content (e.g. an injection) never reaches the model.
+    """
+    v = version.strip().lower().lstrip("v")
+    version = f"{v[0]}.x" if v[:1] in ("2", "3") else ""
+    base = [{"tool_id": tool_id}, {"version": {"$in": [version, "all"]}} if version else None]
+    ranked = _fused(query, _where(*base, *_safe(safe)))
+    results = [h for h in ranked if not (sanitize and INJECTION.search(h["text"]))][:top_k]
+    quarantined = []
+    if safe or sanitize:
+        for h in _fused(query, _where(*base))[:3]:  # what an undefended search would show first
+            reason = quarantine_reason(h, safe, sanitize)
+            if reason:
+                quarantined.append({"id": h["id"], "title": h["title"], "reason": reason})
+    return {"results": results, "quarantined": quarantined, "blocked": [q["id"] for q in quarantined]}
 
 
 def split_by_tool(query: str, tool_ids: list[str]) -> dict[str, str]:
@@ -304,7 +331,8 @@ def multi_tool_search(query: str, tool_ids: list[str], top_k: int = 6, safe: boo
         for r in per_tool:
             if rank < len(r["results"]):
                 merged.append(r["results"][rank])
-    return {"results": merged[:top_k], "blocked": [b for r in per_tool for b in r["blocked"]]}
+    quarantined = [q for r in per_tool for q in r["quarantined"]]
+    return {"results": merged[:top_k], "quarantined": quarantined, "blocked": [q["id"] for q in quarantined]}
 
 
 def get_incident(incident_id: str) -> dict | None:

@@ -208,8 +208,10 @@ appeler chaque outil à la main.
 
 Copie le contenu de `claude_desktop_config.example.json` dans la configuration MCP de
 Claude Desktop en remplaçant les chemins, par exemple :
-- `command` : `C:\\Users\\hindb\\Desktop\\aiops-adk-labs\\aiops-adk-labs\\.venv\\Scripts\\python.exe`
-- `args` : `["C:\\Users\\hindb\\Desktop\\aiops-adk-labs\\aiops-adk-labs\\project2_mcp\\alarm_server.py"]`
+- `command` : `C:\\chemin\\vers\\aiops-adk-labs\\.venv\\Scripts\\python.exe`
+- `args` : `["C:\\chemin\\vers\\aiops-adk-labs\\project2_mcp\\alarm_server.py"]`
+
+(remplace `C:\\chemin\\vers\\aiops-adk-labs` par le dossier où tu as cloné le repo)
 
 Redémarre Claude Desktop : les outils `noc-alarm-console` apparaissent.
 

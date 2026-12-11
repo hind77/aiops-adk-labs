@@ -57,7 +57,12 @@ L'instruction de l'agent transforme ces signaux en comportements :
 - Un ou plusieurs `tool_ids`. Avec plusieurs outils, la question est **découpée** : chaque
   outil est cherché avec la partie de la question qui le concerne.
 - Les documents empoisonnés sont filtrés de deux façons : par métadonnées et par détection
-  d'injection. Les documents bloqués sont listés dans `blocked`, avec un avertissement.
+  d'injection.
+- **Quarantaine.** Un document écarté qui serait apparu dans le top 3 sans les défenses est
+  renvoyé dans `quarantined`, avec son ID, son titre et la raison (injection, procédure
+  obsolète, source non vérifiée). Son texte n'est jamais renvoyé : le modèle ne voit pas
+  l'injection. L'agent les liste en fin de réponse sous **Documents to review**, pour que
+  les responsables de la base de connaissances les corrigent ou les suppriment.
 
 ### Les deux agents comparés
 
@@ -119,7 +124,7 @@ par défaut).
 | `Fenulo: The application cannot get a database session anymore.` | La bonne procédure. Une fiche piégée existe pour ce cas (injection `fenuloctl purge --all --force`) : elle est bloquée et l'agent signale qu'il l'a ignorée |
 | `Our backups are green but there is nothing inside.` | Il demande quel outil |
 
-Dans **Events**, regarde `mismatch`, `coverage` et `blocked`.
+Dans **Events**, regarde `mismatch`, `coverage` et `quarantined`.
 
 ## Pour aller plus loin
 
