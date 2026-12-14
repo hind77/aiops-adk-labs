@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
 # Make the Project 1 and Project 2 agent packages importable: we REUSE them as-is.
-for p in (ROOT / "project1_rag", ROOT / "project2_mcp"):
+for p in (ROOT / "project1_rag/v1-basics", ROOT / "project2_mcp"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 

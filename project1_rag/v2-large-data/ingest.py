@@ -1,16 +1,16 @@
 """Project 1 v2 — build the LARGE knowledge base (the "R" in RAG).
 
-Same idea as project1_rag/ingest.py, with a bigger and more generic corpus:
+Same idea as project1_rag/v1-basics/ingest.py, with a bigger and more generic corpus:
   * 15 runbooks covering network, DNS/certificates, systems, databases, storage,
     cloud/Kubernetes, security and facilities (data/runbooks/*.md)
   * 50 incidents (data/incidents.json): 36 classic NOC cases + 14 summaries of
     famous public post-mortems (Facebook 2021, Cloudflare 2019, AWS S3 2017...)
 
 Everything stays local and free: embeddings with all-MiniLM-L6-v2 on your CPU, ChromaDB
-in project1-version2-large-data/.chroma (separate from the v1 database).
+in project1_rag/v2-large-data/.chroma (separate from the v1 database).
 
 Run from the repo root:
-    python project1-version2-large-data/ingest.py
+    python project1_rag/v2-large-data/ingest.py
 """
 
 from __future__ import annotations

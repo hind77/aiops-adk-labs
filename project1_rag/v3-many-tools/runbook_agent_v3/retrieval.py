@@ -36,7 +36,7 @@ def _col(name: str):
     global _client
     if name not in _cols:
         if not DB_DIR.exists():
-            raise RuntimeError("Knowledge base not found. Run `python project1-version3-many-tools/ingest.py` first.")
+            raise RuntimeError("Knowledge base not found. Run `python project1_rag/v3-many-tools/ingest.py` first.")
         if _client is None:
             _client = chromadb.PersistentClient(path=str(DB_DIR))
         _cols[name] = _client.get_collection(name, embedding_function=DefaultEmbeddingFunction())

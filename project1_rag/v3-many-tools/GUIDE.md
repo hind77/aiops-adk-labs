@@ -26,7 +26,7 @@ Chaque outil a 10 incidents : 8 types, dont 2 existent en version 2.x et 3.x.
 ## 2. Les fichiers
 
 ```
-project1-version3-many-tools/
+project1_rag/v3-many-tools/
 ├── noc_world.py            générateur : familles, 48 modèles d'incident, outils, questions de test
 ├── ingest.py               génère les données et les indexe dans ChromaDB (.chroma/)
 ├── evaluate.py             benchmark des stratégies de recherche, SANS LLM ni clé API
@@ -114,7 +114,7 @@ Depuis la racine du dépôt, avec le venv activé :
 1 000 outils, environ 3 minutes.
 
 ```powershell
-python project1-version3-many-tools/ingest.py --tools 1000
+python project1_rag/v3-many-tools/ingest.py --tools 1000
 ```
 
 Attendu : `Indexed 1000 tools and 10000 incidents (10 per tool)` puis `Gold questions: 264`.
@@ -123,19 +123,19 @@ Attendu : `Indexed 1000 tools and 10000 incidents (10 per tool)` puis `Gold ques
 interroge 264 questions × 5 stratégies.
 
 ```powershell
-python project1-version3-many-tools/evaluate.py --sizes 12 50 100 300 1000
+python project1_rag/v3-many-tools/evaluate.py --sizes 12 50 100 300 1000
 ```
 
 Le résultat s'affiche et est enregistré dans `results.md`. Pour aller plus vite :
 
 ```powershell
-python project1-version3-many-tools/evaluate.py --sizes 12 300 --strategies naive full
+python project1_rag/v3-many-tools/evaluate.py --sizes 12 300 --strategies naive full
 ```
 
 **Étape 3 : l'agent.**
 
 ```powershell
-adk web project1-version3-many-tools
+adk web project1_rag/v3-many-tools
 ```
 
 Choisis **runbook_agent_v3**. Les noms ci-dessous correspondent à la génération par défaut

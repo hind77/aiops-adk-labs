@@ -1,10 +1,10 @@
 """Project 1 v4 — generate the fictional world (levels 1-5) and index it in ChromaDB.
 
-    python project1-version4-robustness/ingest.py              # 300 tools (default)
-    python project1-version4-robustness/ingest.py --tools 1000
+    python project1_rag/v4-robustness/ingest.py              # 300 tools (default)
+    python project1_rag/v4-robustness/ingest.py --tools 1000
 
 Writes data/tools.json, data/incidents.json, data/gold.json and two collections in
-project1-version4-robustness/.chroma:
+project1_rag/v4-robustness/.chroma:
   * v4_incidents  one chunk per incident (metadata: tool_id, tool_rank, family, version...)
   * v4_tools      one chunk per tool = the tool catalog used by resolve_tool / find_tool
 """

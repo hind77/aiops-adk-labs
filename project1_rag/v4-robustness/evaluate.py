@@ -1,7 +1,7 @@
 """Project 1 v4 — retrieval benchmark (no LLM, no API key).
 
-    python project1-version4-robustness/evaluate.py                       # all experiments
-    python project1-version4-robustness/evaluate.py --sizes 12 100 1000   # fewer sizes = faster
+    python project1_rag/v4-robustness/evaluate.py                       # all experiments
+    python project1_rag/v4-robustness/evaluate.py --sizes 12 100 1000   # fewer sizes = faster
 
 Experiments (all on data/gold.json, results in results/retrieval.json):
   E1 scaling     levels 1-2 questions, 5 strategies, corpus of 12..1000 tools

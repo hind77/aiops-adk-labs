@@ -8,13 +8,13 @@ multi-domaines et **50 incidents** au lieu de 6 et 5.
 
 ## 2. Ce qui change par rapport à la v1
 
-| | v1 (`project1_rag/`) | v2 (ce dossier) |
+| | v1 (`project1_rag/v1-basics/`) | v2 (ce dossier) |
 |---|---|---|
 | Runbooks | 6, réseau uniquement | **15**, 9 domaines |
 | Incidents | 5, sur un réseau fictif | **50** : 36 cas classiques + 14 pannes publiques célèbres |
 | Chunks indexés | 36 | **155** |
 | Outils de l'agent | 2 | **4** (filtre par catégorie, recherche par ID, inventaire) |
-| Base ChromaDB | `project1_rag/.chroma`, collection `noc_knowledge` | `project1-version2-large-data/.chroma`, collection `noc_knowledge_v2` |
+| Base ChromaDB | `project1_rag/v1-basics/.chroma`, collection `noc_knowledge` | `project1_rag/v2-large-data/.chroma`, collection `noc_knowledge_v2` |
 
 Les deux versions sont **indépendantes** : tu peux les lancer et les comparer.
 
@@ -133,13 +133,13 @@ Depuis la racine du repo (le dossier `aiops-adk-labs` que tu as cloné), venv ac
 ### Étape 1 — Construire la base (pas besoin de clé API)
 
 ```powershell
-python project1-version2-large-data/ingest.py
+python project1_rag/v2-large-data/ingest.py
 ```
 
 ### Étape 2 — Lancer l'agent
 
 ```powershell
-adk web project1-version2-large-data
+adk web project1_rag/v2-large-data
 ```
 
 Ouvre http://localhost:8000 et choisis **runbook_agent_v2**.
@@ -166,13 +166,13 @@ Ouvre l'onglet **Events** dans `adk web` pour voir les paramètres envoyés à c
 Utile pour comprendre ce que voit le modèle :
 
 ```powershell
-python -c "import sys; sys.path.insert(0,'project1-version2-large-data'); from runbook_agent_v2.agent import search_incidents; r=search_incidents('certificate expired only some clients fail'); print([(h['source_id'], h['relevance']) for h in r['results']])"
+python -c "import sys; sys.path.insert(0,'project1_rag/v2-large-data'); from runbook_agent_v2.agent import search_incidents; r=search_incidents('certificate expired only some clients fail'); print([(h['source_id'], h['relevance']) for h in r['results']])"
 ```
 Attendu : `PUB-09`, `INC-1013`, `INC-1012` en tête.
 
 ### Étape 5 — Comparer v1 et v2
 
-Pose la même question aux deux agents (`adk web project1_rag` puis `adk web project1-version2-large-data`),
+Pose la même question aux deux agents (`adk web project1_rag/v1-basics` puis `adk web project1_rag/v2-large-data`),
 par exemple `Our TLS certificate expired, what do I do?`. La v1, qui n'a aucun runbook sur les
 certificats, devrait répondre que ce n'est pas couvert ; la v2 doit citer [RB-104] et [INC-1012].
 
@@ -180,8 +180,8 @@ certificats, devrait répondre que ce n'est pas couvert ; la v2 doit citer [RB-1
 
 | Symptôme | Solution |
 |---|---|
-| `Knowledge base not found` | Lance `python project1-version2-large-data/ingest.py` |
-| L'agent v2 n'apparaît pas dans `adk web` | Vérifie que tu as passé **le dossier** `project1-version2-large-data` (pas `project1_rag`) |
+| `Knowledge base not found` | Lance `python project1_rag/v2-large-data/ingest.py` |
+| L'agent v2 n'apparaît pas dans `adk web` | Vérifie que tu as passé **le dossier** `project1_rag/v2-large-data` (pas `project1_rag/v1-basics`) |
 | Nouvelles données ignorées | Relance `ingest.py` : l'index n'est pas mis à jour automatiquement |
 | `DLL load failed ... cygrpc` | `python -m pip install grpcio==1.71.0` (Smart App Control) |
 | `404 ... model no longer available` / `429` | Modèle dans `.env` (`gemini-3.5-flash-lite`) / limite du free tier, attendre une minute |

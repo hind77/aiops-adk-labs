@@ -272,8 +272,8 @@ comptée.
 ## 4. Reproduire
 
 ```
-python project1-version4-robustness/ingest.py --tools 1000   # ~3 min
-python project1-version4-robustness/evaluate.py              # ~4 min, sans clé API
-python project1-version4-robustness/agent_eval.py            # Gemini, 66 conversations
-python project1-version4-robustness/plots.py                 # figures PNG + PDF
+python project1_rag/v4-robustness/ingest.py --tools 1000   # ~3 min
+python project1_rag/v4-robustness/evaluate.py              # ~4 min, sans clé API
+python project1_rag/v4-robustness/agent_eval.py            # Gemini, 66 conversations
+python project1_rag/v4-robustness/plots.py                 # figures PNG + PDF
 ```

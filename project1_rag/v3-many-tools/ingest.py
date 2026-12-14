@@ -1,10 +1,10 @@
 """Project 1 v3 — generate the fictional many-tools world and index it in ChromaDB.
 
-    python project1-version3-many-tools/ingest.py              # 300 tools (default)
-    python project1-version3-many-tools/ingest.py --tools 1000
+    python project1_rag/v3-many-tools/ingest.py              # 300 tools (default)
+    python project1_rag/v3-many-tools/ingest.py --tools 1000
 
 Writes data/tools.json, data/incidents.json, data/gold.json and two collections in
-project1-version3-many-tools/.chroma:
+project1_rag/v3-many-tools/.chroma:
   * v3_incidents  one chunk per incident (metadata: tool_id, tool_rank, family, version...)
   * v3_tools      one chunk per tool = the tool catalog used by resolve_tool / find_tool
 """

@@ -1,6 +1,6 @@
 """Project 1 v4 — paper-style figures from results/retrieval.json and results/agent.json.
 
-    python project1-version4-robustness/plots.py
+    python project1_rag/v4-robustness/plots.py
 
 Writes results/figures/fig1..fig6 as PNG (screen) and PDF (vector, for a paper).
 Error bars and bands = 95% bootstrap confidence intervals.

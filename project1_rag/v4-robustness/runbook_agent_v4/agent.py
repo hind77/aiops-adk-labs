@@ -4,8 +4,8 @@ build_agent(defenses=True)   the v4 agent (root_agent, used by `adk web`)
 build_agent(defenses=False)  a "v3-style" agent on the same data: same model, v3 tools and
                              v3 instruction. agent_eval.py compares both.
 
-Run from the repo root (after `python project1-version4-robustness/ingest.py`):
-    adk web project1-version4-robustness      # then pick "runbook_agent_v4"
+Run from the repo root (after `python project1_rag/v4-robustness/ingest.py`):
+    adk web project1_rag/v4-robustness      # then pick "runbook_agent_v4"
 """
 
 from __future__ import annotations

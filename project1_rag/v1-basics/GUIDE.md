@@ -74,7 +74,7 @@ que tu utilises une clé gratuite (Google peut utiliser les prompts du free tier
 - Métadonnée `source_type="incident"`.
 
 **Indexation — [`main()`](ingest.py#L91)**
-- Ouvre une base ChromaDB **persistante** dans `project1_rag/.chroma/`.
+- Ouvre une base ChromaDB **persistante** dans `project1_rag/v1-basics/.chroma/`.
 - **Supprime et recrée** la collection `noc_knowledge` à chaque fois
   → l'index correspond toujours exactement aux fichiers.
 - `metadata={"hnsw:space": "cosine"}` ([ligne 106](ingest.py#L106)) : la distance utilisée
@@ -125,15 +125,15 @@ Toutes les commandes se lancent **depuis la racine du repo**, venv activé :
 ### Étape 1 — Construire la base (pas besoin de clé API)
 
 ```powershell
-python project1_rag/ingest.py
+python project1_rag/v1-basics/ingest.py
 ```
 
-✅ Attendu : `Indexed 36 chunks (31 runbook sections, 5 incidents) into ...\project1_rag\.chroma`
+✅ Attendu : `Indexed 36 chunks (31 runbook sections, 5 incidents) into ...\project1_rag/v1-basics\.chroma`
 
 ### Étape 2 — Discuter avec l'agent
 
 ```powershell
-adk web project1_rag
+adk web project1_rag/v1-basics
 ```
 
 Ouvre http://localhost:8000 et choisis **runbook_agent** en haut à gauche.
@@ -155,7 +155,7 @@ Dans `adk web`, ouvre l'onglet **Events** (ou clique sur un appel d'outil) :
 ### Test sans navigateur (optionnel)
 
 ```powershell
-adk run project1_rag/runbook_agent
+adk run project1_rag/v1-basics/runbook_agent
 ```
 
 Tape ta question dans le terminal, `exit` pour quitter.
@@ -164,7 +164,7 @@ Tape ta question dans le terminal, `exit` pour quitter.
 
 | Symptôme | Cause / solution |
 |---|---|
-| `Knowledge base not found` | Lance `python project1_rag/ingest.py` d'abord |
+| `Knowledge base not found` | Lance `python project1_rag/v1-basics/ingest.py` d'abord |
 | `DLL load failed while importing cygrpc: An Application Control policy has blocked this file` | Smart App Control de Windows bloque `grpcio` récent. Solution : `python -m pip install grpcio==1.71.0` |
 | `404 NOT_FOUND ... model ... is no longer available` | Le modèle de `.env` n'est plus ouvert aux nouveaux comptes. Mets `GEMINI_MODEL=gemini-3.5-flash-lite` |
 | `429 RESOURCE_EXHAUSTED` | Limite du free tier : attends une minute |

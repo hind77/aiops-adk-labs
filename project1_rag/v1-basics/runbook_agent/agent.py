@@ -5,7 +5,7 @@ indexed by ingest.py. Retrieval is a plain Python function exposed as a tool: Ge
 decides when to call it, reads the returned chunks, and answers with citations.
 
 Run from the repo root:
-    adk web project1_rag        # then pick "runbook_agent" in the browser UI
+    adk web project1_rag/v1-basics        # then pick "runbook_agent" in the browser UI
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ def _get_collection():
     if _collection is None:
         if not DB_DIR.exists():
             raise RuntimeError(
-                "Knowledge base not found. Run `python project1_rag/ingest.py` first."
+                "Knowledge base not found. Run `python project1_rag/v1-basics/ingest.py` first."
             )
         client = chromadb.PersistentClient(path=str(DB_DIR))
         _collection = client.get_collection(

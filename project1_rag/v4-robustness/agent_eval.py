@@ -4,8 +4,8 @@ Compares, on the same questions and the same data:
   v3-style  same model, v3 tools and v3 instruction (no v4 defenses)
   v4        find_tool with mismatch + coverage checks, multi-tool search, safety filters
 
-    python project1-version4-robustness/agent_eval.py                  # 3 questions per category
-    python project1-version4-robustness/agent_eval.py --per-category 5 --sleep 4
+    python project1_rag/v4-robustness/agent_eval.py                  # 3 questions per category
+    python project1_rag/v4-robustness/agent_eval.py --per-category 5 --sleep 4
 
 Results are appended to results/agent.json after EACH question, so an interrupted run
 (quota, Ctrl+C) resumes where it stopped. Delete the file to start over.
@@ -36,7 +36,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 HERE = Path(__file__).resolve().parent
-load_dotenv(HERE.parent / ".env")
+load_dotenv(HERE.parents[1] / ".env")
 sys.path.insert(0, str(HERE))
 
 from google.adk.runners import InMemoryRunner  # noqa: E402

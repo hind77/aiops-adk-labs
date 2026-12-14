@@ -48,7 +48,7 @@ génère automatiquement : les outils de l'agent y apparaissent comme skills.
 ### 3.1 `_common.py` — configuration partagée
 
 - Charge le **même `.env`** que `adk web` (clé API, modèle).
-- Ajoute `project1_rag/` et `project2_mcp/` au `sys.path` ([L16-L18](_common.py#L16-L18)) :
+- Ajoute `project1_rag/v1-basics/` et `project2_mcp/` au `sys.path` ([L16-L18](_common.py#L16-L18)) :
   les services **réutilisent tels quels** les agents des projets précédents.
 - Fixe les ports : `RUNBOOK_PORT = 8001`, `DIAGNOSTICS_PORT = 8002` ([L20-L21](_common.py#L20-L21)).
 
@@ -109,7 +109,7 @@ L'orchestrateur n'a **aucun outil ni donnée** à lui : il ne fait que coordonne
 
 ## 4. Comment le tester
 
-Prérequis : la base RAG doit exister (`python project1_rag/ingest.py`, voir le guide du Projet 1).
+Prérequis : la base RAG doit exister (`python project1_rag/v1-basics/ingest.py`, voir le guide du Projet 1).
 
 Il faut **3 terminaux**, chacun ouvert à la racine du repo avec le venv activé :
 
@@ -186,7 +186,7 @@ espace tes questions d'une minute si besoin.
 |---|---|
 | `Connection refused` sur 8001/8002 | Les terminaux 1 et 2 ne sont pas lancés (ou ont planté : regarde leur sortie) |
 | `address already in use` sur 8001/8002 | Un ancien service tourne encore. Trouve-le avec `Get-NetTCPConnection -LocalPort 8001` |
-| Le service runbook plante : `Knowledge base not found` | Lance `python project1_rag/ingest.py` |
+| Le service runbook plante : `Knowledge base not found` | Lance `python project1_rag/v1-basics/ingest.py` |
 | Le service runbook plante : `DLL load failed ... cygrpc` | Smart App Control : `python -m pip install grpcio==1.71.0` |
 | `ModuleNotFoundError: _common` | Lance les scripts **depuis la racine** du repo, comme indiqué |
 | `429 RESOURCE_EXHAUSTED` | Limite du free tier, voir section 5 |

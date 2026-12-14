@@ -7,7 +7,7 @@ Cost: $0. The embedding model (all-MiniLM-L6-v2, ~80 MB) is downloaded once and 
 your laptop's CPU. Nothing is sent to Google Cloud.
 
 Run from the repo root:
-    python project1_rag/ingest.py
+    python project1_rag/v1-basics/ingest.py
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ from pathlib import Path
 import chromadb
 from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"
+HERE = Path(__file__).resolve().parent
+DATA_DIR = HERE / "data"
 DB_DIR = Path(__file__).resolve().parent / ".chroma"
 COLLECTION = "noc_knowledge"
 

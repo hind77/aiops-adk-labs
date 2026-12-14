@@ -5,8 +5,8 @@
   * get_incident() fetches one full incident by ID (exact lookup, no vector search)
   * list_categories() lets the model discover what the knowledge base covers
 
-Run from the repo root (after `python project1-version2-large-data/ingest.py`):
-    adk web project1-version2-large-data      # then pick "runbook_agent_v2"
+Run from the repo root (after `python project1_rag/v2-large-data/ingest.py`):
+    adk web project1_rag/v2-large-data      # then pick "runbook_agent_v2"
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ def _get_collection():
     if _collection is None:
         if not DB_DIR.exists():
             raise RuntimeError(
-                "Knowledge base not found. Run `python project1-version2-large-data/ingest.py` first."
+                "Knowledge base not found. Run `python project1_rag/v2-large-data/ingest.py` first."
             )
         client = chromadb.PersistentClient(path=str(DB_DIR))
         _collection = client.get_collection(COLLECTION, embedding_function=DefaultEmbeddingFunction())

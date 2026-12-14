@@ -2,16 +2,13 @@
 .venv/
 __pycache__/
 *.pyc
-project1_rag/.chroma/
+project1_rag/*/.chroma/
 project2_mcp/noc.db
 .adk/
-project1-version2-large-data/.chroma/
-project1-version3-many-tools/.chroma/
-project1-version4-robustness/.chroma/
 
 # Generated data (recreate with: python <version>/ingest.py)
-project1-version3-many-tools/data/incidents.json
-project1-version4-robustness/data/incidents.json
+project1_rag/v3-many-tools/data/incidents.json
+project1_rag/v4-robustness/data/incidents.json
 
 # PDF exports of the guides (attach them to a GitHub Release instead)
 guides-pdf/

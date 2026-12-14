@@ -18,7 +18,7 @@ Les résultats, présentés comme un article avec des figures, sont dans
 ## Les fichiers
 
 ```
-project1-version4-robustness/
+project1_rag/v4-robustness/
 ├── noc_world.py       générateur v3 + niveaux 3-5 (documents empoisonnés, nouvelles questions)
 ├── ingest.py          génère et indexe (collections v4_incidents et v4_tools)
 ├── evaluate.py        benchmark de la recherche (E1-E4), sans LLM, IC par bootstrap
@@ -77,22 +77,22 @@ Depuis la racine du dépôt :
 .venv\Scripts\Activate.ps1
 ```
 
-**1. Indexer** (environ 3 minutes ; déjà fait si `project1-version4-robustness/.chroma` existe) :
+**1. Indexer** (environ 3 minutes ; déjà fait si `project1_rag/v4-robustness/.chroma` existe) :
 ```powershell
-python project1-version4-robustness/ingest.py --tools 1000
+python project1_rag/v4-robustness/ingest.py --tools 1000
 ```
 Attendu : `Indexed 1000 tools and 10134 incidents`, puis `Gold questions: 393`.
 
 **2. Benchmark de la recherche** (environ 4 minutes, sans clé API) :
 ```powershell
-python project1-version4-robustness/evaluate.py
+python project1_rag/v4-robustness/evaluate.py
 ```
 Il écrit `results/retrieval.json` et le seuil calibré `data/calibration.json`.
 
 **3. Évaluation de l'agent** (avec la clé Gemini ; 66 conversations, souvent plus de
 30 minutes à cause des pauses et des surcharges de l'API) :
 ```powershell
-python project1-version4-robustness/agent_eval.py
+python project1_rag/v4-robustness/agent_eval.py
 ```
 Si le quota est épuisé, relance la même commande : elle reprend là où elle s'était arrêtée.
 Options utiles :
@@ -105,13 +105,13 @@ Options utiles :
 
 **4. Figures :**
 ```powershell
-python project1-version4-robustness/plots.py
+python project1_rag/v4-robustness/plots.py
 ```
 Ouvre ensuite `results/figures/*.png`, ou les PDF pour un document.
 
 **5. L'agent en direct :**
 ```powershell
-adk web project1-version4-robustness
+adk web project1_rag/v4-robustness
 ```
 Choisis **runbook_agent_v4**. Les noms d'outils viennent de `data/tools.json` (génération
 par défaut).

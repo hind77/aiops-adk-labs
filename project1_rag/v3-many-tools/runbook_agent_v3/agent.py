@@ -3,8 +3,8 @@
 The agent never searches blindly: it first identifies the tool (find_tool), then searches
 only that tool's incidents with a version filter and hybrid ranking (search_incidents).
 
-Run from the repo root (after `python project1-version3-many-tools/ingest.py`):
-    adk web project1-version3-many-tools      # then pick "runbook_agent_v3"
+Run from the repo root (after `python project1_rag/v3-many-tools/ingest.py`):
+    adk web project1_rag/v3-many-tools      # then pick "runbook_agent_v3"
 """
 
 from __future__ import annotations
