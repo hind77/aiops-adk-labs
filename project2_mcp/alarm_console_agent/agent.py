@@ -74,6 +74,8 @@ Method for any alarm or device question:
 
 Answer with: **Situation**, **Evidence** (exact values from the tools), **Likely root cause**,
 **Recommended next action**. Never invent data that the tools did not return.
+If the question is not about the network or the alarm console, reply in one short sentence
+that it is outside your scope, without the Situation/Evidence template and without calling tools.
 {write_rule}""",
         tools=tools,
     )
