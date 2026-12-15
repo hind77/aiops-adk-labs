@@ -164,6 +164,19 @@ PROMPTS: ['triage_alarm']
 puis les 2 alarmes CRITICAL (1006 et 1002), la fiche de LAV-ACC-07 avec
 `LAV-DIST-02 … "maintenance": true`, et la topologie.
 
+### Étape 1 bis — Voir la console d'alarmes (tableau de bord, sans LLM)
+
+Avant de questionner l'agent, regarde l'état du réseau comme un opérateur NOC :
+
+```powershell
+python project2_mcp/dashboard.py
+```
+
+Ouvre http://localhost:8050 : alarmes (actives, acquittées, effacées), équipements et
+topologie (badge `maintenance`), interfaces (flaps, CRC, RX en orange si anormal).
+La page est **en lecture seule** et se rafraîchit toutes les 3 s : garde-la ouverte à côté
+d'`adk web` pour voir l'alarme 1005 passer en `acknowledged` au moment où tu approuves.
+
 ### Étape 2 — L'agent
 
 ```powershell
@@ -219,6 +232,7 @@ Redémarre Claude Desktop : les outils `noc-alarm-console` apparaissent.
 
 | Symptôme | Cause / solution |
 |---|---|
+| `adk.exe` bloqué (« An Application Control policy has blocked this file ») | Smart App Control de Windows bloque le lanceur. Utilise `python -m google.adk.cli web project2_mcp` |
 | `ModuleNotFoundError: mcp.server.mcpserver` | SDK MCP v1 installé. `pip install "mcp>=2,<3"` |
 | L'agent ne voit aucun outil / timeout | Le serveur plante au démarrage : lance `python project2_mcp/alarm_server.py --reset` pour voir l'erreur |
 | `Alarm 1005 not found or not active` | Elle a déjà été acquittée : fais `--reset` |

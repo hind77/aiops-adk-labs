@@ -173,6 +173,7 @@ MCP client can use it: ADK, Claude Desktop, VS Code, MCP Inspector…
 
 ```bash
 python project2_mcp/test_client.py   # raw MCP: handshake, list tools, call tools (no LLM)
+python project2_mcp/dashboard.py     # live read-only alarm console at http://localhost:8050
 adk web project2_mcp                 # pick "alarm_console_agent"
 ```
 
@@ -272,7 +273,7 @@ project1_rag/             Project 1 (RAG), one folder per version:
   v2-large-data/          ingest.py + runbook_agent_v2/ + data/ (15 runbooks, 50 incidents)
   v3-many-tools/          noc_world.py, ingest.py, evaluate.py + runbook_agent_v3/
   v4-robustness/          + agent_eval.py, plots.py, REPORT.md, results/ + runbook_agent_v4/
-project2_mcp/             alarm_server.py (MCP) + alarm_console_agent/ + test_client.py
+project2_mcp/             alarm_server.py (MCP) + alarm_console_agent/ + test_client.py + dashboard.py
 project3_a2a/             runbook_service.py, diagnostics_service.py (A2A servers)
   agents/triage_orchestrator/   A2A client agent
 ```
