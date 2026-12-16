@@ -1,0 +1,2 @@
+# FRR runs on Linux: keep LF line endings even on Windows checkouts.
+* text eol=lf

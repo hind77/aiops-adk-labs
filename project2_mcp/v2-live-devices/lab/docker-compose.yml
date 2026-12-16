@@ -1,0 +1,89 @@
+# Project 2 v2 — a live NOC lab: 6 FRRouting routers in Docker.
+#
+#   ISP-TRANSIT (AS 64500) --eBGP-- MTL-CORE-01 (AS 65000)
+#                                    |                  |
+#                                  OSPF               OSPF
+#                                    |                  |
+#                               MTL-DIST-01        LAV-DIST-02
+#                                    |                  |
+#                               MTL-ACC-21         LAV-ACC-07
+#
+# Each link is its own Docker network (/29). Docker takes the gateway address, so it is
+# moved to the last host (.6 / .14) and the routers use .1/.2 (.9/.10 for the ISP link).
+#
+# Start:  docker compose up -d        (from this folder)
+# Stop:   docker compose down
+
+x-router: &router
+  image: quay.io/frrouting/frr:10.7.1
+  cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+  sysctls:
+    net.ipv4.ip_forward: 1
+    net.ipv4.conf.all.rp_filter: 0
+    net.ipv4.conf.default.rp_filter: 0
+  restart: unless-stopped
+
+services:
+  isp-transit:
+    <<: *router
+    container_name: ISP-TRANSIT
+    hostname: ISP-TRANSIT
+    volumes: ["./configs/ISP-TRANSIT:/etc/frr"]
+    networks:
+      link_isp_core: { ipv4_address: 203.0.113.9 }
+
+  mtl-core-01:
+    <<: *router
+    container_name: MTL-CORE-01
+    hostname: MTL-CORE-01
+    volumes: ["./configs/MTL-CORE-01:/etc/frr"]
+    networks:
+      link_isp_core: { ipv4_address: 203.0.113.10 }
+      link_core_mtldist: { ipv4_address: 10.0.12.1 }
+      link_core_lavdist: { ipv4_address: 10.0.13.1 }
+
+  mtl-dist-01:
+    <<: *router
+    container_name: MTL-DIST-01
+    hostname: MTL-DIST-01
+    volumes: ["./configs/MTL-DIST-01:/etc/frr"]
+    networks:
+      link_core_mtldist: { ipv4_address: 10.0.12.2 }
+      link_mtldist_mtlacc: { ipv4_address: 10.0.24.1 }
+
+  lav-dist-02:
+    <<: *router
+    container_name: LAV-DIST-02
+    hostname: LAV-DIST-02
+    volumes: ["./configs/LAV-DIST-02:/etc/frr"]
+    networks:
+      link_core_lavdist: { ipv4_address: 10.0.13.2 }
+      link_lavdist_lavacc: { ipv4_address: 10.0.35.1 }
+
+  mtl-acc-21:
+    <<: *router
+    container_name: MTL-ACC-21
+    hostname: MTL-ACC-21
+    volumes: ["./configs/MTL-ACC-21:/etc/frr"]
+    networks:
+      link_mtldist_mtlacc: { ipv4_address: 10.0.24.2 }
+
+  lav-acc-07:
+    <<: *router
+    container_name: LAV-ACC-07
+    hostname: LAV-ACC-07
+    volumes: ["./configs/LAV-ACC-07:/etc/frr"]
+    networks:
+      link_lavdist_lavacc: { ipv4_address: 10.0.35.2 }
+
+networks:
+  link_isp_core:
+    ipam: { config: [{ subnet: 203.0.113.8/29, gateway: 203.0.113.14 }] }
+  link_core_mtldist:
+    ipam: { config: [{ subnet: 10.0.12.0/29, gateway: 10.0.12.6 }] }
+  link_core_lavdist:
+    ipam: { config: [{ subnet: 10.0.13.0/29, gateway: 10.0.13.6 }] }
+  link_mtldist_mtlacc:
+    ipam: { config: [{ subnet: 10.0.24.0/29, gateway: 10.0.24.6 }] }
+  link_lavdist_lavacc:
+    ipam: { config: [{ subnet: 10.0.35.0/29, gateway: 10.0.35.6 }] }
