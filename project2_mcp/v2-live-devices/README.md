@@ -8,10 +8,10 @@ niveaux de risque appliqués par le serveur MCP (approbation humaine pour le cri
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Réseau : 6 routeurs FRR, OSPF + eBGP | ✅ |
-| 2 | Serveur MCP v2 : outils de lecture via `vtysh` | à faire |
-| 3 | Script « chaos » : injection de pannes | à faire |
+| 2 | Serveur MCP v2 : outils de lecture via `vtysh`, alarmes calculées, agent ADK | ✅ |
+| 3 | Script « chaos » : injection de pannes | ✅ |
 | 4 | Actions avec niveaux de risque, dry-run, rollback, journal d'audit | à faire |
-| 5 | Tableau de bord sur l'état réel | à faire |
+| 5 | Tableau de bord sur l'état réel (avancé pendant l'étape 2) | ✅ |
 
 Coût : 0 $ (Docker en local). Prérequis : Docker Desktop démarré.
 
@@ -94,6 +94,139 @@ docker compose down
 Les conteneurs ont `restart: unless-stopped` : s'ils ne sont pas arrêtés, ils redémarrent
 avec Docker Desktop.
 
+## Étape 2 — Le serveur MCP qui lit les vrais routeurs
+
+| Fichier | Rôle |
+|---|---|
+| [`inventory.py`](inventory.py) | La « source de vérité » du NOC (comme un CMDB) : équipements, rôles, sites, liens attendus |
+| [`device_server.py`](device_server.py) | Serveur MCP : chaque outil lance de vraies commandes (`docker exec <routeur> vtysh -c "show ..."`) |
+| [`test_client.py`](test_client.py) | Client MCP sans LLM, pour voir le protocole et les données brutes |
+| [`live_noc_agent/`](live_noc_agent/agent.py) | Agent ADK (lecture seule) qui utilise ce serveur |
+| [`dashboard.py`](dashboard.py) | Tableau de bord en direct (port 8051), qui réutilise le moteur d'alarmes du serveur |
+
+### Les outils (tous en lecture seule)
+
+`list_devices`, `list_active_alarms`, `get_device`, `get_interfaces`, `get_ospf_neighbors`,
+`get_bgp_peers`, `get_routes`, `ping`, `get_running_config`, plus la resource `noc://topology`.
+
+`ISP-TRANSIT` appartient au fournisseur : les outils refusent de s'y connecter, on l'observe
+seulement à travers la session BGP de `MTL-CORE-01`, comme dans la réalité.
+
+### Comment les alarmes sont calculées
+
+Rien n'est stocké : à chaque appel, le serveur interroge tout le réseau en parallèle
+(environ 3 à 5 s) et **compare l'état réel avec l'inventaire**, comme un vrai NMS :
+
+| Alarme | Sévérité | Détectée quand |
+|---|---|---|
+| DEVICE HAS STOPPED RESPONDING TO POLLS | CRITICAL | le routeur est arrêté, ou son loopback ne répond plus aux pings du poller (`MTL-CORE-01`) |
+| BGP PEER DOWN | CRITICAL | la session avec l'ISP n'est pas `Established` |
+| INTERFACE ADMINISTRATIVELY DOWN | MAJOR | une interface a été coupée par configuration (`shutdown`) |
+| LINK DOWN | MAJOR | une interface est tombée sans `shutdown` |
+| OSPF NEIGHBOR DOWN | MAJOR | une adjacence attendue dans l'inventaire n'est pas `Full` |
+| PACKET LOSS ON LINK | MAJOR | perte mesurée par 10 pings sur le lien |
+| HIGH LATENCY ON LINK | MINOR | RTT moyen > 50 ms sur un lien |
+
+**Corrélation (isolation de panne).** Chaque alarme peut porter `probable_root_cause` :
+l'identifiant de l'alarme qui l'explique. Exemple réel, avec l'interface montante de
+`LAV-DIST-02` coupée :
+
+```
+CRITICAL LAV-ACC-07   DEVICE HAS STOPPED RESPONDING TO POLLS  root: IF_ADMIN_DOWN:LAV-DIST-02:eth1
+CRITICAL LAV-DIST-02  DEVICE HAS STOPPED RESPONDING TO POLLS  root: IF_ADMIN_DOWN:LAV-DIST-02:eth1
+MAJOR    LAV-DIST-02  INTERFACE ADMINISTRATIVELY DOWN         (c'est la cause)
+MAJOR    LAV-DIST-02  OSPF NEIGHBOR DOWN                      root: IF_ADMIN_DOWN:LAV-DIST-02:eth1
+MAJOR    MTL-CORE-01  OSPF NEIGHBOR DOWN                      root: IF_ADMIN_DOWN:LAV-DIST-02:eth1
+```
+5 alarmes, 1 seule cause : c'est ce que l'agent doit dire.
+
+### Tester
+
+Depuis la racine du repo, venv activé, le lab démarré :
+
+```powershell
+python project2_mcp/v2-live-devices/test_client.py
+```
+✅ 9 outils, 6 équipements `up`, **0 alarme**, BGP `Established`, ping LAV-ACC-07 → ISP sans perte.
+
+```powershell
+python -m google.adk.cli web project2_mcp/v2-live-devices
+```
+Ouvre http://localhost:8000 et choisis **live_noc_agent** (ignore l'entrée `lab`, ce n'est
+pas un agent). Demande `What is happening on the network?` : réseau sain.
+
+### Le tableau de bord en direct
+
+```powershell
+python project2_mcp/v2-live-devices/dashboard.py
+```
+
+Ouvre http://localhost:8051. Il interroge les routeurs toutes les 5 s (lecture seule) et affiche :
+- les **alarmes**, avec un badge `ROOT CAUSE` sur la cause et les symptômes grisés
+  (« ↳ symptom of … ») ;
+- les **équipements** : up/down, joignable depuis le poller, voisins OSPF `x/y Full`, état BGP ;
+- les **liens** : état de chaque côté, erreurs, drops, et la qualité mesurée (perte, RTT).
+
+Garde-le ouvert pendant que tu provoques une panne : les alarmes apparaissent environ
+40 s après le `shutdown`, puis disparaissent après le `no shutdown`.
+Il ne remplace pas celui de la v1 (port 8050), qui lit toujours `noc.db`.
+
+## Étape 3 — Provoquer de vraies pannes : `chaos.py`
+
+[`chaos.py`](chaos.py) casse vraiment quelque chose sur les routeurs, garde une trace de ce
+qu'il a fait (`.chaos_state.json`) et sait tout réparer. Il retrouve chaque interface par son
+adresse IP dans l'inventaire : pas besoin de connaître `eth0` ou `eth1`.
+
+Depuis `project2_mcp/v2-live-devices`, venv activé, lab démarré :
+
+```powershell
+python chaos.py list
+```
+
+| Scénario | Ce qui est cassé (cible par défaut) | Ce que le NOC doit voir |
+|---|---|---|
+| `link-down` | `shutdown` de l'interface de `LAV-DIST-02` vers le core | `INTERFACE ADMINISTRATIVELY DOWN` = cause ; OSPF down et équipements isolés = symptômes (~40 s) |
+| `device-crash` | `docker stop MTL-DIST-01` (panne de courant) | `MTL-DIST-01` injoignable = cause ; `MTL-ACC-21` isolé derrière lui (~40 s) |
+| `isp-down` | `docker stop ISP-TRANSIT` | `BGP PEER DOWN` sur `MTL-CORE-01` (~10 s), le réseau interne reste sain |
+| `packet-loss` | 40 % de perte (`tc netem`) entre `MTL-DIST-01` et `MTL-ACC-21` | `PACKET LOSS ON LINK` (~5 s) |
+| `latency` | 80 ms de délai entre `LAV-DIST-02` et `LAV-ACC-07` | `HIGH LATENCY ON LINK` (MINOR) (~5 s) |
+| `ospf-mismatch` | `ip ospf hello-interval 7` d'un seul côté du lien `MTL-DIST-01` ↔ `MTL-ACC-21` | OSPF down des deux côtés **sans alarme d'interface** : la cause est dans la config (~40 s) |
+
+Injecter une panne précise (cible par défaut, ou une autre) :
+
+```powershell
+python chaos.py inject link-down
+```
+
+```powershell
+python chaos.py inject packet-loss --device LAV-DIST-02 --peer LAV-ACC-07
+```
+
+**Le vrai exercice** : une panne au hasard, sans savoir laquelle.
+
+```powershell
+python chaos.py random
+```
+
+Regarde le tableau de bord (http://localhost:8051), attends ~45 s, puis demande à l'agent
+`What is happening on the network? What is the root cause?`. Compare sa réponse avec la vérité :
+
+```powershell
+python chaos.py status
+```
+
+Tout réparer (toujours à la fin) :
+
+```powershell
+python chaos.py heal
+```
+
+Les alarmes disparaissent en ~10 s, jusqu'à ~40 s après un crash, le temps qu'OSPF reconverge.
+
+`ospf-mismatch` est le plus difficile : le lien fonctionne (le ping passe), seule l'adjacence
+OSPF tombe. L'agent doit aller lire `get_running_config` des deux côtés pour trouver le
+`hello-interval` différent, comme un ingénieur après un changement raté.
+
 ## Problèmes fréquents
 
 | Symptôme | Cause / solution |
@@ -102,4 +235,5 @@ avec Docker Desktop.
 | Voisins OSPF en `Init` ou absents | Attends ~1 minute après `up -d` |
 | BGP reste en `Active` | Vérifie que `ISP-TRANSIT` tourne : `docker compose ps` |
 | `Pool overlaps with other one on this address space` | Un autre réseau Docker utilise déjà ces plages : `docker network ls`, puis supprime l'ancien lab avec `docker compose down` |
+| L'agent répond `Device ... does not respond` alors que tout est démarré | Docker Desktop est arrêté ou le lab aussi : `docker compose ps` dans `lab/` |
 | Erreurs de config au démarrage sous Windows | Les fichiers doivent rester en fins de ligne LF (géré par `lab/.gitattributes`) |

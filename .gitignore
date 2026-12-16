@@ -12,3 +12,6 @@ project1_rag/v4-robustness/data/incidents.json
 
 # PDF exports of the guides (attach them to a GitHub Release instead)
 guides-pdf/
+
+# Faults injected by project2_mcp/v2-live-devices/chaos.py (local lab state)
+.chaos_state.json
