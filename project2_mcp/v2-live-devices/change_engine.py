@@ -16,13 +16,19 @@ Risk tiers (computed here, never by the LLM):
   tier 2  can cut traffic, or touches the core, or blast radius > BLAST_RADIUS_LIMIT,
           or the auto-change budget is used up              -> human approval required
 
+Maintenance window (MAINTENANCE_WINDOW, default 22-06, local time): outside it, a tier-2
+change can only be approved and applied as an EMERGENCY (the human's approval
+note must start with EMERGENCY). Tier 1 (restoring the expected state) and rollbacks are always allowed.
+
 Everything is recorded in an append-only audit log (SQLite triggers forbid UPDATE/DELETE,
 and each entry carries the hash of the previous one, so editing the file is detectable).
 
 CLI (the human side):
     python change_engine.py list
     python change_engine.py approve CHG-0003
+    python change_engine.py approve CHG-0003 "EMERGENCY: site down"   # outside the window
     python change_engine.py reject CHG-0003 "not during business hours"
+    python change_engine.py window
     python change_engine.py audit
     python change_engine.py verify-audit
 """
@@ -31,6 +37,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -57,6 +64,39 @@ ACTIONS = {
     "restart_device": "restart the router container (power-cycle)",
 }
 OPEN = ("planned", "pending_approval", "approved")
+
+
+# ------------------------------------------------------------------ maintenance window
+
+def maintenance_window(now: time.struct_time | None = None) -> dict:
+    """Is the tier-2 window open? MAINTENANCE_WINDOW = "START-END" in local hours
+    (22-06 wraps over midnight), or "always". Read at each call, so a test can change it.
+    A malformed value counts as closed: when in doubt, ask for a human emergency."""
+    spec = os.getenv("MAINTENANCE_WINDOW", "22-06").strip().lower()
+    now = now or time.localtime()
+    out = {"window": spec, "now": time.strftime("%H:%M", now)}
+    if spec == "always":
+        return {**out, "open": True}
+    m = re.fullmatch(r"(\d{1,2})-(\d{1,2})", spec)
+    if not m or int(m[1]) > 24 or int(m[2]) > 24:
+        return {**out, "open": False, "error": "invalid MAINTENANCE_WINDOW (use e.g. 22-06 or always)"}
+    start, end, h = int(m[1]) % 24, int(m[2]) % 24, now.tm_hour
+    if start < end:          # e.g. 09-17
+        is_open = start <= h < end
+    elif start > end:        # e.g. 22-06: wraps over midnight
+        is_open = h >= start or h < end
+    else:                    # e.g. 00-24: the whole day
+        is_open = True
+    return {**out, "window": f"{start:02d}:00-{end:02d}:00", "open": is_open}
+
+
+def is_emergency(note: str | None) -> bool:
+    """The approval note must START with EMERGENCY: "non-emergency" or "not an emergency" must not count."""
+    return bool(re.match(r"\s*emergency\b", note or "", re.I))
+
+
+def _window_msg(w: dict) -> str:
+    return f"outside the maintenance window ({w['window']}, now {w['now']})"
 
 
 # ------------------------------------------------------------------ storage
@@ -362,6 +402,13 @@ def plan(action: str, device: str, peer: str | None = None, value=None, reason: 
     out["next_step"] = ("Tier 1: you may call apply_change now." if tier == 1 else
                         "Tier 2: a human must approve it on the dashboard (http://localhost:8051) "
                         f"or with `python change_engine.py approve {cid}`. Then call apply_change.")
+    if tier == 2:
+        w = maintenance_window()
+        out["maintenance_window"] = w
+        if not w["open"]:
+            out["next_step"] += (f" It is {_window_msg(w)}: tell the user it can only be approved as an "
+                                 "EMERGENCY now (dashboard button 'Approve as EMERGENCY'), or planned again "
+                                 "during the window.")
     if rejected:
         out["next_step"] += (f" Note: this re-proposes {rejected['id']}, which a human rejected. Tell the "
                              "user so; the dashboard shows the link between the two requests.")
@@ -376,6 +423,11 @@ def decide(change_id: str, approve: bool, actor: str, note: str = "") -> dict:
         if not r or r["status"] != "pending_approval":
             con.execute("ROLLBACK")
             return {"error": f"{change_id} is not waiting for approval ({r['status'] if r else 'unknown id'})."}
+        w = maintenance_window()
+        if approve and not w["open"] and not is_emergency(note):
+            con.execute("ROLLBACK")  # nothing recorded: the human is told right away and can redo it
+            return {"error": f"{r['id']}: {_window_msg(w)}. Approve it as an EMERGENCY "
+                             "(a note starting with EMERGENCY), or reject it and plan it in the window."}
         status = "approved" if approve else "rejected"
         con.execute("UPDATE changes SET status = ?, decided_by = ?, decision_note = ? WHERE id = ?",
                     (status, actor, note, r["id"]))
@@ -415,6 +467,13 @@ def apply(change_id: str, actor: str = "agent") -> dict:
         if r["status"] not in ("planned", "approved"):
             return _refuse(con, cid, actor, f"status is {r['status']}: only planned (tier 1) or approved "
                                             "(tier 2) changes can be applied")
+        # Checked again here: the window may have closed between approval and apply (05:59 -> 06:01).
+        w = maintenance_window()
+        emergency = r["tier"] == 2 and not w["open"]
+        if emergency and not is_emergency(r["decision_note"]):
+            return _refuse(con, cid, actor, f"tier 2 change {_window_msg(w)}, not approved as an emergency",
+                           "Do not retry. Tell the user the change waits for the maintenance window; a human "
+                           "can still reject it and approve a new plan as an EMERGENCY if it cannot wait.")
         if time.time() - r["created"] > PLAN_TTL_SECONDS:
             con.execute("UPDATE changes SET status = 'expired' WHERE id = ?", (cid,))
             return _refuse(con, cid, actor, "the dry-run is older than 15 min: plan it again")
@@ -438,7 +497,8 @@ def apply(change_id: str, actor: str = "agent") -> dict:
         con.execute("BEGIN IMMEDIATE")
         con.execute("UPDATE changes SET status = ?, applied_at = ?, before_snapshot = ?, after_snapshot = ?, "
                     "result = ? WHERE id = ?", (status, time.time(), before, after, json.dumps(result), cid))
-        audit(con, actor, status, cid, commands=[x["command"] for x in log], ok=ok)
+        extra = {"emergency": f"applied {_window_msg(w)}"} if emergency else {}
+        audit(con, actor, status, cid, commands=[x["command"] for x in log], ok=ok, **extra)
         con.execute("COMMIT")
         out = _public(_row(con, cid))
         out["config_diff"] = _diff(before, after)
@@ -446,7 +506,8 @@ def apply(change_id: str, actor: str = "agent") -> dict:
 
 
 def rollback(change_id: str, actor: str = "agent") -> dict:
-    """Run the inverse commands shown in the dry-run (approved together with the change)."""
+    """Run the inverse commands shown in the dry-run (approved together with the change).
+    Allowed outside the maintenance window: undoing a bad change must never have to wait."""
     with _conn() as con:
         r = _row(con, change_id)
         if not r:
@@ -502,6 +563,7 @@ if __name__ == "__main__":
         s.add_argument("note", nargs="?", default="")
     sub.add_parser("audit")
     sub.add_parser("verify-audit")
+    sub.add_parser("window")
     a = ap.parse_args()
     if a.cmd == "list":
         for c in list_changes(20):
@@ -514,5 +576,7 @@ if __name__ == "__main__":
     elif a.cmd == "audit":
         for e in reversed(audit_entries(50)):
             print(f"{e['seq']:>4} {e['ts']} {e['actor']:15} {e['event']:16} {e['change_id']}  {e['hash']}")
+    elif a.cmd == "window":
+        print(json.dumps(maintenance_window(), indent=2))
     else:
         print(json.dumps(verify_audit(), indent=2))

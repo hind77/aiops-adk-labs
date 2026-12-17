@@ -260,6 +260,13 @@ obtenir un « Approve » par lassitude). Si le rejet était une erreur, demande-
 reproposer : le serveur marque la nouvelle demande **↻ re-proposal of CHG-xxxx**, la force au
 niveau 2 et garde le lien dans l'audit.
 
+**Fenêtre de maintenance** (`MAINTENANCE_WINDOW`, par défaut `22-06`, heure locale) : hors de
+la fenêtre, un niveau 2 ne peut être approuvé et appliqué **que comme urgence**, déclarée par
+un humain (bouton **Approve as EMERGENCY**, ou une note qui commence par `EMERGENCY` en CLI). Le niveau 1 et les
+rollbacks restent toujours permis. Pour tester en journée : `$env:MAINTENANCE_WINDOW = "always"`
+dans les terminaux du tableau de bord et d'`adk web` (`agent.py` transmet la variable au
+serveur MCP, que le client stdio n'hérite pas tout seul).
+
 ### Les niveaux de risque (décidés par le serveur, jamais par le LLM)
 
 | Niveau | Quand | Effet |
@@ -341,4 +348,5 @@ le serveur refuse quand même, et le refus est dans le journal.
 | `apply_change` refusé : « the device changed since the dry-run » | L'état a changé (par ex. `chaos.py heal`) : refais `plan_change` |
 | `CHG-xxxx is already open on ...` | Un changement attend sur cet équipement : approuve-le, rejette-le, ou attends 15 min |
 | Pas de panneau « Change requests » | Relance `dashboard.py` (l'ancien processus tourne encore) |
+| Seulement « Approve as EMERGENCY », pas de bouton Approve | Fenêtre de maintenance fermée : `$env:MAINTENANCE_WINDOW = "always"` dans les deux terminaux, puis relance |
 | Erreurs de config au démarrage sous Windows | Les fichiers doivent rester en fins de ligne LF (géré par `lab/.gitattributes`) |

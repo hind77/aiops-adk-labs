@@ -18,6 +18,7 @@ from pathlib import Path
 from google.adk.agents import Agent
 from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams
 from mcp import StdioServerParameters
+from mcp.client.stdio import get_default_environment
 
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 SERVER_SCRIPT = Path(__file__).resolve().parents[1] / "device_server.py"
@@ -26,6 +27,11 @@ READ_TOOLS = [
     "list_devices", "list_active_alarms", "get_device", "get_interfaces",
     "get_ospf_neighbors", "get_bgp_peers", "get_routes", "ping", "get_running_config",
 ]
+# The stdio client only passes a short whitelist of variables (PATH, TEMP...) to the server.
+# Forward the maintenance window explicitly, and nothing else (the API key stays here).
+SERVER_ENV = {**get_default_environment(),
+              **{k: os.environ[k] for k in ("MAINTENANCE_WINDOW",) if k in os.environ}}
+
 CHANGE_TOOLS = ["plan_change", "apply_change", "rollback_change", "list_changes", "get_audit_log"]
 
 root_agent = Agent(
@@ -61,13 +67,17 @@ Changing devices (only to fix a root cause you have proven with evidence, or whe
    again on your own. Say it was rejected, give the decision note if any, and stop. Only
    call plan_change for it again if the user explicitly asks you to (a reject can be a
    mistake). The server then marks it as a re-proposal: tell the user which change it re-proposes.
+5. Tier-2 changes are only applied in the maintenance window (plan_change returns
+   `maintenance_window`). Outside it, tell the user that only a human can approve it as an
+   EMERGENCY on the dashboard, or that it waits for the window. Never decide it is an emergency.
 Never change the provider's router (ISP-TRANSIT): recommend a ticket to the provider instead.
 Do not try to get around the risk tiers: they are enforced by the server, not by you.
 If the question is not about the network, reply in one short sentence that it is outside
 your scope, without the template and without calling tools.""",
     tools=[McpToolset(
         connection_params=StdioConnectionParams(
-            server_params=StdioServerParameters(command=sys.executable, args=[str(SERVER_SCRIPT)]),
+            server_params=StdioServerParameters(command=sys.executable, args=[str(SERVER_SCRIPT)],
+                                                env=SERVER_ENV),
             timeout=90,  # a sweep takes a few seconds; apply_change also waits to verify
         ),
         tool_filter=READ_TOOLS + CHANGE_TOOLS,

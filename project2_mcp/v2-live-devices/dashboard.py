@@ -33,7 +33,7 @@ OK, BAD, WARN, MUTED = "#4cd98a", "#ff5c5c", "#ffb347", "#7c869a"
 STATUS = {"planned": MUTED, "pending_approval": WARN, "approved": OK, "applied": OK, "rejected": MUTED,
           "rolled_back": "#c58cff", "failed": BAD, "rollback_failed": BAD, "stale": MUTED, "expired": MUTED}
 
-_state: dict = {"data": None, "error": None, "took": 0.0}
+_state: dict = {"data": None, "error": None, "took": 0.0, "flash": ("", 0.0)}  # flash: last refused decision
 
 
 def poller() -> None:
@@ -58,6 +58,11 @@ def _badge(text, color) -> str:
 
 def changes_html() -> str:
     changes = ce.list_changes(8)
+    w = ce.maintenance_window()
+    window = _badge(f"maintenance window {w['window']} · {'open' if w['open'] else 'closed'} (now {w['now']})",
+                    OK if w["open"] else WARN)
+    msg, at = _state["flash"]
+    flash = f"<p style='color:{BAD}'>{_e(msg)}</p>" if msg and time.time() - at < 30 else ""
     if not changes:
         rows = "<tr><td colspan=6 class='sub'>No change yet. The agent proposes changes with plan_change.</td></tr>"
     else:
@@ -70,10 +75,14 @@ def changes_html() -> str:
             if c["status"] == "pending_approval":
                 decision = (f"<form method='post' action='/decide' class='act'>"
                             f"<input type='hidden' name='id' value='{_e(c['change_id'])}'>"
-                            f"<button name='decision' value='approve' class='ok'>Approve</button>"
+                            + ("<button name='decision' value='approve' class='ok'>Approve</button>" if w["open"] else
+                               "<button name='decision' value='emergency' class='warn'>Approve as EMERGENCY</button>")
+                            + 
                             f"<button name='decision' value='reject' class='no'>Reject</button></form>")
             elif c["decided_by"]:
                 decision = f"<div class='sub'>{_e(c['status'])} by {_e(c['decided_by'])}</div>"
+                if c["status"] != "rejected" and ce.is_emergency(c["decision_note"]):
+                    decision = _badge("EMERGENCY", BAD) + decision
             tier_c = WARN if c["risk_tier"] == 2 else OK
             again = (f"<div style='color:{WARN}'>↻ re-proposal of {_e(c['reproposal_of'])} (rejected)</div>"
                      if c.get("reproposal_of") else "")
@@ -93,7 +102,7 @@ def changes_html() -> str:
                   f"<td>{_e(e['event'])}</td><td>{_e(e['change_id'])}</td>"
                   f"<td class='sub'>{_e(e['details'].get('why') or e['details'].get('note') or (('re-proposal of ' + e['details']['reproposal_of']) if e['details'].get('reproposal_of') else ''))}</td>"
                   f"<td><code>{_e(e['hash'])}</code></td></tr>" for e in ce.audit_entries(10))
-    return (f"<h2>Change requests</h2><table><tr><th>Change</th><th>Action</th><th>Risk (server policy)</th>"
+    return (f"<h2>Change requests {window}</h2>{flash}<table><tr><th>Change</th><th>Action</th><th>Risk (server policy)</th>"
             f"<th>Dry-run</th><th>Status</th><th>Human decision</th></tr>{rows}</table>"
             f"<h2>Audit log {chain}</h2><table><tr><th>#</th><th>Time</th><th>Actor</th><th>Event</th>"
             f"<th>Change</th><th>Note</th><th>Hash</th></tr>"
@@ -211,7 +220,7 @@ th,td{{text-align:left;padding:8px 10px;border-bottom:1px solid #1f2740;vertical
 th{{color:#9aa4b8;font-weight:600;font-size:12px;background:#161d30}}
 .badge{{border:1px solid;border-radius:999px;padding:1px 8px;font-size:11px;margin-right:4px;white-space:nowrap}}
 .act button{{border:1px solid;border-radius:6px;padding:3px 10px;margin:0 4px 4px 0;cursor:pointer;background:#121828;font-size:12px}}
-button.ok{{color:#4cd98a;border-color:#4cd98a}} button.no{{color:#ff5c5c;border-color:#ff5c5c}}
+button.ok{{color:#4cd98a;border-color:#4cd98a}} button.warn{{color:#ffb347;border-color:#ffb347}} button.no{{color:#ff5c5c;border-color:#ff5c5c}}
 .dim{{opacity:.55}} code{{color:#c58cff;font-size:12px}} .ok{{background:#121828;border-radius:10px;padding:14px}}
 </style></head><body>
 <h1>NOC Live Console · FRRouting lab</h1>
@@ -236,9 +245,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         form = parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())
         cid, decision = form.get("id", [""])[0], form.get("decision", [""])[0]
-        if decision in ("approve", "reject"):
-            ce.decide(cid, decision == "approve", "human:dashboard",
-                      "approved on the dashboard" if decision == "approve" else "rejected on the dashboard")
+        notes = {"approve": "approved on the dashboard", "reject": "rejected on the dashboard",
+                 "emergency": "EMERGENCY: approved on the dashboard outside the maintenance window"}
+        if decision in notes:
+            res = ce.decide(cid, decision != "reject", "human:dashboard", notes[decision])
+            _state["flash"] = (res.get("error", ""), time.time())
         self.send_response(303)
         self.send_header("Location", "/")
         self.end_headers()

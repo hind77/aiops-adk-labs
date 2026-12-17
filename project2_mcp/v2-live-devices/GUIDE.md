@@ -78,6 +78,7 @@ revient en arrière, qui a approuvé. L'étape 4 reproduit ça pour l'agent :
 | **Approbation** | bouton du tableau de bord ou CLI ; **aucun outil MCP** ne permet d'approuver |
 | **Snapshot / rollback** | config avant/après enregistrée ; commandes inverses prêtes |
 | **Audit** | journal où l'on ne peut qu'ajouter, chaîné par hash |
+| **Fenêtre de maintenance** | les changements risqués (niveau 2) ne passent que de 22 h à 6 h, sauf **urgence** déclarée par un humain |
 
 **L'idée clé du projet** : en v1, la protection (`require_confirmation`) était côté *client*.
 Un autre client MCP (Claude Desktop, un script) pouvait l'ignorer. En v2, la règle est dans
@@ -100,6 +101,18 @@ bord »… un changement rejeté, qui n'a plus de bouton Approve. Le refus disai
 « only planned or approved changes can be applied » : l'agent a inventé la suite. Depuis,
 chaque refus contient un `next_step` qui dit quoi faire à la place. **Un modèle suit mieux
 la réponse d'un outil, lue au moment où il décide, qu'une règle de son prompt.**
+
+**La fenêtre de maintenance.** Dans un vrai NOC, un changement qui peut couper du trafic se
+fait la nuit, quand les clients dorment, et le jour seulement en cas d'urgence. Ici :
+- hors de la fenêtre (par défaut **22 h – 6 h**, heure locale), un niveau 2 ne peut être
+  approuvé **que comme urgence** : bouton **Approve as EMERGENCY**, ou une note qui **commence**
+  par `EMERGENCY` en CLI (« non-emergency » ne compte pas) ;
+- c'est **l'humain** qui déclare l'urgence, jamais l'agent ; elle est visible dans l'audit
+  (note de l'approbation, et `emergency` sur l'entrée `applied`) et sur le tableau de bord ;
+- `apply()` revérifie la fenêtre : un changement approuvé à 5 h 59 mais appliqué à 6 h 01
+  est refusé ;
+- le **niveau 1** (remettre l'état attendu) et les **rollbacks** restent toujours permis :
+  réparer ou défaire une erreur ne doit jamais attendre la nuit.
 
 ## 4. Le lab
 
@@ -137,7 +150,7 @@ connecte pas.
 |---|---|
 | [`links_of(device)`](inventory.py#L53) | Les liens d'un équipement, vus de son côté |
 | [`upstream_path(device)`](inventory.py#L64) | Le chemin vers le core (pour l'isolation de panne) |
-| [`downstream_of(device)`](inventory.py#L72) | Tout ce qui dépend de lui : la base du **blast radius** |
+| [`downstream_of(device)`](inventory.py#L71) | Tout ce qui dépend de lui : la base du **blast radius** |
 
 [`POLLER`](inventory.py#L38) = `MTL-CORE-01` : l'endroit d'où on teste la joignabilité.
 
@@ -196,16 +209,16 @@ C'est le fichier le plus important de l'étape 4. Constantes à connaître :
 
 | Constante | Valeur | Sens |
 |---|---|---|
-| [`BLAST_RADIUS_LIMIT`](change_engine.py#L46) | 1 | au-delà de 1 équipement touché → humain |
-| [`AUTO_CHANGES_PER_HOUR`](change_engine.py#L47) | 5 | disjoncteur : après 5 changements auto dans l'heure → humain |
-| [`PLAN_TTL_SECONDS`](change_engine.py#L48) | 15 min | un dry-run plus vieux doit être refait |
+| [`BLAST_RADIUS_LIMIT`](change_engine.py#L53) | 1 | au-delà de 1 équipement touché → humain |
+| [`AUTO_CHANGES_PER_HOUR`](change_engine.py#L54) | 5 | disjoncteur : après 5 changements auto dans l'heure → humain |
+| [`PLAN_TTL_SECONDS`](change_engine.py#L55) | 15 min | un dry-run plus vieux doit être refait |
 
-**Les actions — [`ACTIONS`](change_engine.py#L51)** : `interface_up`, `interface_down`,
+**Les actions — [`ACTIONS`](change_engine.py#L58)** : `interface_up`, `interface_down`,
 `remove_impairment`, `set_ospf_hello`, `restart_device`. **Aucune commande libre** : l'agent
 choisit une action dans cette liste, et le serveur fabrique lui-même les commandes. Un LLM
 ne peut donc pas glisser une commande arbitraire sur un routeur.
 
-**[`_build()`](change_engine.py#L252)** lit l'état réel et prépare, pour chaque action, les
+**[`_build()`](change_engine.py#L291)** lit l'état réel et prépare, pour chaque action, les
 commandes, les commandes inverses et le niveau de base :
 - `interface_up` → `no shutdown`, rollback `shutdown`, niveau 1 (restaure) ;
 - `interface_down` → `shutdown`, niveau 2 (coupe un lien) ;
@@ -216,24 +229,38 @@ commandes, les commandes inverses et le niveau de base :
 
 Il refuse aussi ce qui n'a pas de sens (« déjà up : rien à faire »).
 
-**[`plan()`](change_engine.py#L301)** ajoute les **escalades** vers le niveau 2 : core touché,
-[`blast_radius()`](change_engine.py#L239) > 1, budget automatique épuisé, ou **nouvelle
+**[`plan()`](change_engine.py#L340)** ajoute les **escalades** vers le niveau 2 : core touché,
+[`blast_radius()`](change_engine.py#L278) > 1, budget automatique épuisé, ou **nouvelle
 proposition d'un changement rejeté** (même action, même équipement, même voisin : la colonne
 `reproposal_of` garde le lien). Un seul changement ouvert à la fois par équipement.
 
-**[`decide()`](change_engine.py#L371)** = approuver ou rejeter. Appelée **uniquement** par le
+**[`decide()`](change_engine.py#L417)** = approuver ou rejeter. Appelée **uniquement** par le
 tableau de bord et la CLI. Elle n'existe pas en outil MCP : c'est ce qui garantit que l'agent
-ne s'approuve pas lui-même.
+ne s'approuve pas lui-même. Hors fenêtre de maintenance, elle refuse une approbation dont la
+note ne commence pas par `EMERGENCY`.
 
-**[`apply()`](change_engine.py#L399)** refuse si :
+**[`maintenance_window()`](change_engine.py#L71)** lit `MAINTENANCE_WINDOW` (`22-06` par
+défaut, ou `9-17`, ou `always`) **à chaque appel**. Une valeur invalide compte comme
+« fermée » : dans le doute, on demande une urgence humaine. Pour voir l'état :
+`python change_engine.py window`.
+
+**Piège rencontré : l'environnement du serveur MCP.** Le client MCP en stdio ne transmet au
+serveur qu'une petite liste de variables (`PATH`, `TEMP`, `USERNAME`…). Un
+`MAINTENANCE_WINDOW` défini dans le terminal d'`adk web` n'arriverait donc **pas** au serveur.
+`agent.py` le transmet explicitement (`SERVER_ENV`), et rien d'autre : la clé Gemini n'a rien
+à faire dans le processus qui touche les routeurs.
+
+**[`apply()`](change_engine.py#L450)** refuse si :
 - le changement est de niveau 2 et pas encore approuvé ;
+- il est rejeté (`next_step` : ne pas demander d'approbation, s'arrêter) ;
+- il est de niveau 2, hors fenêtre de maintenance, et pas approuvé comme urgence ;
 - le dry-run a plus de 15 min ;
 - l'état du routeur a changé depuis le dry-run (il recalcule les commandes et compare).
 
 Sinon, il prend un snapshot avant, exécute, puis prend un snapshot après.
 
-**L'audit — [`audit()`](change_engine.py#L100) et [`verify_audit()`](change_engine.py#L111)**
-- Table SQLite protégée par deux **triggers** ([L76](change_engine.py#L76)) qui interdisent
+**L'audit — [`audit()`](change_engine.py#L139) et [`verify_audit()`](change_engine.py#L150)**
+- Table SQLite protégée par deux **triggers** ([L76](change_engine.py#L115)) qui interdisent
   `UPDATE` et `DELETE` : on ne peut qu'ajouter.
 - Chaque entrée contient le **hash SHA-256 de la précédente**. Si quelqu'un modifie le
   fichier à la main, la chaîne casse et le tableau de bord affiche `TAMPERED`.
@@ -365,6 +392,16 @@ Pour chacune : `python chaos.py inject <panne>`, attendre ~45 s, poser la questi
 
 ### Étape F — L'agent qui répare (niveaux de risque)
 
+> **Fenêtre de maintenance.** Par défaut, les niveaux 2 ne passent que de 22 h à 6 h. Pour
+> tester en journée, ouvre la fenêtre **dans les deux terminaux** (tableau de bord et
+> `adk web`) avant de les lancer :
+>
+> ```powershell
+> $env:MAINTENANCE_WINDOW = "always"
+> ```
+>
+> Le test « fenêtre fermée » plus bas fait l'inverse.
+
 **Niveau 1, automatique :**
 
 ```powershell
@@ -406,6 +443,34 @@ Attends ~45 s, puis demande `Find the root cause and fix it.`. Attendu :
 3. « Oups, c'était une erreur » : écris `I rejected it by mistake, propose it again` →
    nouvelle demande marquée **↻ re-proposal of CHG-xxxx** sur le tableau de bord, au niveau 2.
 4. Approuve-la, dis `approved` → le routeur redémarre. Termine par `python chaos.py heal`.
+
+**La fenêtre de maintenance (et l'urgence) :**
+
+Relance le tableau de bord et `adk web` avec une fenêtre **fermée** (une plage qui ne contient
+pas l'heure actuelle, par exemple `3-4` en journée) :
+
+```powershell
+$env:MAINTENANCE_WINDOW = "3-4"
+```
+
+```powershell
+python change_engine.py window
+```
+
+Puis :
+
+```powershell
+python chaos.py inject link-down
+```
+
+Attends ~45 s, puis demande `Find the root cause and fix it.`. Attendu :
+1. Niveau 2 ; l'agent dit qu'on est **hors fenêtre** et que seul un humain peut déclarer
+   l'urgence.
+2. Sur le tableau de bord : badge `maintenance window 03:00-04:00 · closed`, et le bouton
+   devient **Approve as EMERGENCY** (le bouton Approve normal disparaît).
+3. En CLI, `python change_engine.py approve CHG-xxxx` sans note `EMERGENCY...` est refusé.
+4. Clique **Approve as EMERGENCY**, dis `approved` → appliqué ; badge **EMERGENCY** sur le
+   tableau de bord, `emergency` dans l'audit. Termine par `python chaos.py heal`.
 
 **Le journal d'audit :**
 
@@ -455,6 +520,8 @@ Sans `down`, ils redémarrent avec Docker Desktop (`restart: unless-stopped`).
 | Pas de panneau « Change requests » | Un ancien `dashboard.py` tourne encore : relance-le |
 | `apply_change` refusé : « the device changed since the dry-run » | L'état a changé (par exemple après `chaos.py heal`) : l'agent doit refaire `plan_change` |
 | `CHG-xxxx is already open on ...` | Un changement attend sur cet équipement : approuve-le, rejette-le, ou attends 15 min |
+| Pas de bouton Approve, seulement « Approve as EMERGENCY » | Fenêtre de maintenance fermée : `$env:MAINTENANCE_WINDOW = "always"` dans les deux terminaux, puis relance-les |
+| Le tableau de bord dit `open` mais l'agent dit hors fenêtre | La variable n'est définie que dans un des deux terminaux : même valeur dans les deux, puis relance |
 | `A fault is already injected on ...` | `python chaos.py heal`, puis réinjecte |
 | L'agent dit `Device ... does not respond` alors que tout tourne | Le lab est arrêté : `docker compose ps` dans `lab/` |
 | `429` / quota | Free tier Gemini : attends une minute, pose moins de questions d'affilée |
@@ -464,8 +531,8 @@ Sans `down`, ils redémarrent avec Docker Desktop (`restart: unless-stopped`).
 1. **Change le seuil** : mets `BLAST_RADIUS_LIMIT = 2` dans `change_engine.py`, et `link-down`
    redevient automatique. Est-ce une bonne idée ? C'est exactement le genre de décision
    qu'une équipe NOC prend.
-2. **Fenêtre de maintenance** : refuse tout niveau 2 en dehors de 22 h – 6 h, sauf s'il est
-   approuvé avec la note `EMERGENCY`.
+2. **Fenêtre de maintenance par site** : la fenêtre est globale ; un vrai NOC en a souvent une
+   par site ou par client (Laval la nuit, Montréal le dimanche). Comment l'exprimer ?
 3. **Nouvelle action** : `set_interface_cost(device, peer, value)` (coût OSPF) pour dévier le
    trafic. Quel niveau lui donnerais-tu ?
 4. **Nouvelle panne** : un `chaos.py` qui ajoute une **route statique** erronée. Le lien est
