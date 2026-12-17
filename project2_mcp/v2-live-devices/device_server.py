@@ -8,6 +8,11 @@ the way a real NMS does.
 Step 2 = read-only tools. Step 4 adds change tools: the agent can only plan a change;
 change_engine.py decides its risk tier, and tier 2 needs a human approval the agent cannot give.
 
+Roles (project 3 v2, the NOC team): NOC_ROLE=analyst|specialist|auditor makes this server
+expose ONLY that role's tools. The other tools are not registered at all, so no client can
+call them, whatever its tool_filter says. Without NOC_ROLE, every tool is exposed (the
+v2 live_noc_agent works as before). The role also names the actor in the audit log.
+
 Start the lab first (lab/README), then:
     python project2_mcp/v2-live-devices/test_client.py     # raw MCP, no LLM
 """
@@ -16,6 +21,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import os
 import re
 import subprocess
 import sys
@@ -37,6 +43,15 @@ VERIFY_SECONDS = 10    # wait after a change before checking the alarms again
 LOSS_PINGS = 10         # probes per link: enough to catch ~30% random loss reliably
 HIGH_LATENCY_MS = 50.0  # above this average RTT on a link -> MINOR alarm
 CACHE_SECONDS = 5       # one sweep serves all tool calls of one agent turn
+
+# Who may call what. A tool is registered only if the server's role is listed for it.
+ANALYST, SPECIALIST, AUDITOR = "analyst", "specialist", "auditor"
+ROLES = (ANALYST, SPECIALIST, AUDITOR)
+ROLE = os.getenv("NOC_ROLE", "").strip().lower() or None
+if ROLE is not None and ROLE not in ROLES:
+    # Fail closed: a typo must not silently give an agent every tool.
+    sys.exit(f"device_server: unknown NOC_ROLE '{ROLE}' (expected one of {', '.join(ROLES)})")
+ACTOR = f"agent:noc_{ROLE}" if ROLE else "agent"
 
 
 # --------------------------------------------------------------------------- device access
@@ -277,13 +292,21 @@ def _correlate(alarms: list[dict]) -> None:
 # --------------------------------------------------------------------------- MCP server
 
 mcp = MCPServer(
-    name="noc-live-devices",
+    name="noc-live-devices" + (f"-{ROLE}" if ROLE else ""),
     instructions=(
         "Live network of FRRouting routers. Use list_active_alarms for the current picture, "
         "get_device for topology context and root-cause hints, then get_interfaces, "
         "get_ospf_neighbors, get_bgp_peers, get_routes and ping for evidence. All data is live."
+        + (f" This server runs for the NOC {ROLE}: it only exposes that role's tools." if ROLE else "")
     ),
 )
+
+
+def tool(annotations: ToolAnnotations, *roles: str):
+    """Like @mcp.tool, but registers the tool only for the listed roles (or when no role is set)."""
+    def register(fn):
+        return mcp.tool(annotations=annotations)(fn) if ROLE is None or ROLE in roles else fn
+    return register
 
 
 def _resolve(name: str) -> tuple[str | None, dict | None]:
@@ -298,7 +321,7 @@ def _resolve(name: str) -> tuple[str | None, dict | None]:
     return dev, None
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST)
 def list_devices() -> list[dict]:
     """List every device in the inventory with role, site, loopback, upstream and live status."""
     states = container_states()
@@ -308,7 +331,7 @@ def list_devices() -> list[dict]:
             for n, d in inv.DEVICES.items()]
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST, SPECIALIST)
 def list_active_alarms(severity: str | None = None, site: str | None = None) -> dict:
     """Poll the live network and return current alarms, most severe first. Each alarm may carry
     `probable_root_cause`: the id of another alarm that explains it (fault isolation).
@@ -326,7 +349,7 @@ def list_active_alarms(severity: str | None = None, site: str | None = None) -> 
     return {"polled_at": data["polled_at"], "count": len(alarms), "alarms": alarms}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST, SPECIALIST)
 def get_device(name: str) -> dict:
     """Device details with topology context: live status, upstream path (each hop with its
     alarms), downstream devices (blast radius) and the device's own alarms.
@@ -351,7 +374,7 @@ def get_device(name: str) -> dict:
     return info
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST, SPECIALIST)
 def get_interfaces(device: str) -> list[dict] | dict:
     """Interfaces of a device: admin/oper status, IP, peer device, link-down count and
     RX/TX packet, error and drop counters (live).
@@ -363,7 +386,7 @@ def get_interfaces(device: str) -> list[dict] | dict:
     return err or collect(dev)["interfaces"]
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST, SPECIALIST)
 def get_ospf_neighbors(device: str) -> dict:
     """OSPF adjacencies of a device, compared with the ones expected from the inventory.
 
@@ -380,7 +403,7 @@ def get_ospf_neighbors(device: str) -> dict:
     return {"device": dev, "expected": expected, "actual": actual}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST)
 def get_bgp_peers(device: str) -> dict:
     """BGP sessions of a device: state, remote AS, uptime, prefixes received, drops.
 
@@ -394,7 +417,7 @@ def get_bgp_peers(device: str) -> dict:
     return {"device": dev, "peers": peers or "BGP is not configured on this device"}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST)
 def get_routes(device: str) -> dict:
     """Routing table of a device: prefixes learned by OSPF/BGP/connected with next hop.
 
@@ -414,7 +437,7 @@ def get_routes(device: str) -> dict:
     return {"device": dev, "count": len(routes), "routes": routes}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST)
 def ping(device: str, target: str, count: int = 5) -> dict:
     """Ping from a device to a target, like an engineer testing reachability.
 
@@ -436,7 +459,7 @@ def ping(device: str, target: str, count: int = 5) -> dict:
     return ping_from(dev, ip, max(1, min(int(count), 20)), source=src)
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST)
 def get_running_config(device: str) -> str:
     """The device's running configuration (FRR, Cisco-like syntax).
 
@@ -463,7 +486,7 @@ def _verify(res: dict, before: set[str]) -> dict:
     return res
 
 
-@mcp.tool(annotations=PLANNING)
+@tool(PLANNING, SPECIALIST)
 def plan_change(action: str, device: str, reason: str, peer: str | None = None,
                 value: int | None = None) -> dict:
     """Dry-run a change: nothing is modified. Returns the exact commands, the rollback plan,
@@ -483,10 +506,10 @@ def plan_change(action: str, device: str, reason: str, peer: str | None = None,
         peer: The device at the other end of the link (all actions except restart_device).
         value: Only for set_ospf_hello.
     """
-    return ce.plan(action, device, peer, value, reason)
+    return ce.plan(action, device, peer, value, reason, actor=ACTOR)
 
 
-@mcp.tool(annotations=WRITE)
+@tool(WRITE, SPECIALIST)
 def apply_change(change_id: str) -> dict:
     """Apply a planned change. The server refuses a tier-2 change that a human has not
     approved, a dry-run older than 15 min, or a device whose state changed since the dry-run.
@@ -496,11 +519,11 @@ def apply_change(change_id: str) -> dict:
         change_id: The id returned by plan_change, e.g. "CHG-0001".
     """
     before = {a["id"] for a in sweep(force=True)["alarms"]}
-    res = ce.apply(change_id)
+    res = ce.apply(change_id, actor=ACTOR)
     return _verify(res, before) if res.get("status") == "applied" else res
 
 
-@mcp.tool(annotations=WRITE)
+@tool(WRITE, SPECIALIST)
 def rollback_change(change_id: str) -> dict:
     """Undo an applied change with the rollback commands shown in its dry-run.
 
@@ -508,11 +531,11 @@ def rollback_change(change_id: str) -> dict:
         change_id: The id of an applied change.
     """
     before = {a["id"] for a in sweep(force=True)["alarms"]}
-    res = ce.rollback(change_id)
+    res = ce.rollback(change_id, actor=ACTOR)
     return _verify(res, before) if res.get("status") == "rolled_back" else res
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, ANALYST, SPECIALIST, AUDITOR)
 def list_changes(limit: int = 10) -> list[dict]:
     """Recent changes with their status: planned, pending_approval, approved, rejected,
     applied, rolled_back, failed, stale or expired.
@@ -523,7 +546,7 @@ def list_changes(limit: int = 10) -> list[dict]:
     return ce.list_changes(max(1, min(int(limit), 50)))
 
 
-@mcp.tool(annotations=READ_ONLY)
+@tool(READ_ONLY, AUDITOR)
 def get_audit_log(limit: int = 20) -> dict:
     """The append-only audit log (who planned, approved, applied, refused what) and the
     result of its hash-chain integrity check.

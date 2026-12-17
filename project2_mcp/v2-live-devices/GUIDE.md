@@ -157,14 +157,14 @@ connecte pas.
 ### 5.2 `device_server.py` — le serveur MCP qui lit les vrais routeurs
 
 **Accès aux routeurs**
-- [`vtysh()` / `vtysh_json()`](device_server.py#L67) : `docker exec <R> vtysh -c "show ... json"`.
+- [`vtysh()` / `vtysh_json()`](device_server.py#L82) : `docker exec <R> vtysh -c "show ... json"`.
   FRR sait répondre en JSON, donc pas besoin de parser du texte.
-- [`ping_from()`](device_server.py#L80) : ping depuis un routeur, renvoie la perte et le RTT.
-- [`collect(device)`](device_server.py#L106) : un instantané d'un routeur : interfaces
+- [`ping_from()`](device_server.py#L95) : ping depuis un routeur, renvoie la perte et le RTT.
+- [`collect(device)`](device_server.py#L121) : un instantané d'un routeur : interfaces
   (avec le voisin attendu, trouvé par l'IP), voisins OSPF, sessions BGP, compteurs
   d'erreurs/drops lus dans `/proc/net/dev`.
 
-**Le moteur d'alarmes — [`sweep()`](device_server.py#L152)**
+**Le moteur d'alarmes — [`sweep()`](device_server.py#L167)**
 1. interroge **tous** les routeurs en parallèle (`ThreadPoolExecutor`), ~3 à 5 s ;
 2. ping chaque loopback depuis le poller (5 sondes) et chaque lien (10 sondes) ;
 3. compare avec l'inventaire et crée les alarmes ;
@@ -181,27 +181,41 @@ connecte pas.
 | PACKET LOSS ON LINK | MAJOR | 0 % < perte < 100 % sur 10 sondes |
 | HIGH LATENCY ON LINK | MINOR | RTT moyen > 50 ms |
 
-**La corrélation — [`_correlate()`](device_server.py#L234)**
+**La corrélation — [`_correlate()`](device_server.py#L249)**
 - Une alarme OSPF/BGP est rattachée à une interface coupée **des deux côtés du lien**, ou
-  au voisin lui-même s'il est éteint ([`cause_between()`](device_server.py#L243)).
+  au voisin lui-même s'il est éteint ([`cause_between()`](device_server.py#L258)).
 - Un équipement « isolé » (allumé mais injoignable) : on remonte son `upstream_path` hop par
   hop jusqu'à trouver la cause : interface coupée, voisin éteint, adjacence OSPF tombée, ou
   perte de paquets sur le chemin.
 
 **Les outils de lecture (niveau 0)** : `list_devices`, `list_active_alarms`, `get_device`,
 `get_interfaces`, `get_ospf_neighbors`, `get_bgp_peers`, `get_routes`, `ping`,
-`get_running_config`. [`_resolve()`](device_server.py#L289) refuse l'ISP et les routeurs éteints.
+`get_running_config`. [`_resolve()`](device_server.py#L312) refuse l'ISP et les routeurs éteints.
 
 **Les outils de changement (étape 4)**
 
 | Outil | Annotation | Rôle |
 |---|---|---|
-| [`plan_change`](device_server.py#L466) | `PLANNING` | dry-run, ne touche à rien |
-| [`apply_change`](device_server.py#L489) | `WRITE` (destructive) | applique si la politique l'autorise, puis **vérifie** ([`_verify`](device_server.py#L452) : attend 10 s et compare les alarmes avant/après) |
-| [`rollback_change`](device_server.py#L503) | `WRITE` | commandes inverses |
+| [`plan_change`](device_server.py#L489) | `PLANNING` | dry-run, ne touche à rien |
+| [`apply_change`](device_server.py#L512) | `WRITE` (destructive) | applique si la politique l'autorise, puis **vérifie** ([`_verify`](device_server.py#L475) : attend 10 s et compare les alarmes avant/après) |
+| [`rollback_change`](device_server.py#L526) | `WRITE` | commandes inverses |
 | `list_changes`, `get_audit_log` | `READ_ONLY` | historique et journal |
 
 Le serveur ne contient pas la politique : il **délègue** tout à `change_engine.py`.
+
+**Les rôles (préparés pour le projet 3 v2, l'équipe NOC)**
+
+Avec `NOC_ROLE=analyst|specialist|auditor`, le serveur **n'enregistre que les outils du rôle**
+(décorateur [`tool()`](device_server.py#L305)) : les autres n'existent pas, et un appel
+renvoie `Unknown tool`, quel que soit le `tool_filter` du client. Un rôle inconnu empêche
+le serveur de démarrer (on échoue fermé). L'audit nomme l'agent : `agent:noc_specialist`.
+
+| `NOC_ROLE` | Outils |
+|---|---|
+| *(absent)* | les 14, comme avant : le `live_noc_agent` ne change pas |
+| `analyst` | les 9 lectures + `list_changes` |
+| `specialist` | `list_active_alarms`, `get_device`, `get_interfaces`, `get_ospf_neighbors` (pour revérifier), `plan_change`, `apply_change`, `rollback_change`, `list_changes` |
+| `auditor` | `list_changes`, `get_audit_log` |
 
 ### 5.3 `change_engine.py` — la politique de changement
 
