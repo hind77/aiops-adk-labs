@@ -75,7 +75,9 @@ def changes_html() -> str:
             elif c["decided_by"]:
                 decision = f"<div class='sub'>{_e(c['status'])} by {_e(c['decided_by'])}</div>"
             tier_c = WARN if c["risk_tier"] == 2 else OK
-            rows += (f"<tr><td><b>{_e(c['change_id'])}</b><div class='sub'>{_e(c['created'][11:])}</div></td>"
+            again = (f"<div style='color:{WARN}'>↻ re-proposal of {_e(c['reproposal_of'])} (rejected)</div>"
+                     if c.get("reproposal_of") else "")
+            rows += (f"<tr><td><b>{_e(c['change_id'])}</b><div class='sub'>{_e(c['created'][11:])}</div>{again}</td>"
                      f"<td>{_e(c['action'])}<div class='sub'>{_e(target)}</div>"
                      f"<div class='sub'>{_e(c['reason'])}</div></td>"
                      f"<td>{_badge('TIER ' + str(c['risk_tier']), tier_c)}"
@@ -89,7 +91,7 @@ def changes_html() -> str:
              else _badge(f"TAMPERED at entry {integrity['broken_at_seq']}", BAD))
     log = "".join(f"<tr><td class='sub'>{e['seq']}</td><td class='sub'>{_e(e['ts'][11:])}</td><td>{_e(e['actor'])}</td>"
                   f"<td>{_e(e['event'])}</td><td>{_e(e['change_id'])}</td>"
-                  f"<td class='sub'>{_e(e['details'].get('why') or e['details'].get('note') or '')}</td>"
+                  f"<td class='sub'>{_e(e['details'].get('why') or e['details'].get('note') or (('re-proposal of ' + e['details']['reproposal_of']) if e['details'].get('reproposal_of') else ''))}</td>"
                   f"<td><code>{_e(e['hash'])}</code></td></tr>" for e in ce.audit_entries(10))
     return (f"<h2>Change requests</h2><table><tr><th>Change</th><th>Action</th><th>Risk (server policy)</th>"
             f"<th>Dry-run</th><th>Status</th><th>Human decision</th></tr>{rows}</table>"

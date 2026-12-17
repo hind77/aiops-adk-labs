@@ -78,6 +78,9 @@ def _db() -> sqlite3.Connection:
     CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
         BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
     """)
+    # Column added after the first release: upgrade an existing changes.db in place.
+    if "reproposal_of" not in {c["name"] for c in con.execute("PRAGMA table_info(changes)")}:
+        con.execute("ALTER TABLE changes ADD COLUMN reproposal_of TEXT")
     return con
 
 
@@ -130,6 +133,7 @@ def _public(r: sqlite3.Row) -> dict:
             "dry_run": [_show(s) for s in json.loads(r["steps"])],
             "rollback_plan": [_show(s) for s in json.loads(r["rollback"])] or ["not reversible"],
             "status": r["status"], "decided_by": r["decided_by"], "decision_note": r["decision_note"],
+            "reproposal_of": r["reproposal_of"],
             "result": json.loads(r["result"]) if r["result"] else None}
 
 
@@ -311,6 +315,12 @@ def plan(action: str, device: str, peer: str | None = None, value=None, reason: 
     with _conn() as con:
         busy = con.execute(f"SELECT id FROM changes WHERE device = ? AND status IN {OPEN} AND created > ?",
                            (dev, time.time() - PLAN_TTL_SECONDS)).fetchone()
+        # Same action on the same target as the latest one? If a human rejected that one,
+        # retrying is allowed (a reject can be a mistake) but never silent: see below.
+        last = con.execute("SELECT id, status, decided_by, decision_note FROM changes "
+                           "WHERE action = ? AND device = ? AND peer IS ? ORDER BY created DESC LIMIT 1",
+                           (action, dev, p)).fetchone()
+    rejected = last if last and last["status"] == "rejected" else None
     if busy:
         return {"error": f"{busy['id']} is already open on {dev}: apply, reject or let it expire first."}
 
@@ -324,6 +334,10 @@ def plan(action: str, device: str, peer: str | None = None, value=None, reason: 
         tier, reasons = 2, reasons + ["touches the core router (monitoring poller and internet edge)"]
     if len(affected) > BLAST_RADIUS_LIMIT:
         tier, reasons = 2, reasons + [f"blast radius {len(affected)} devices > limit {BLAST_RADIUS_LIMIT}"]
+    if rejected:  # a human said no last time: a human decides again, whatever the base tier
+        note = f" ({rejected['decision_note']})" if rejected["decision_note"] else ""
+        tier, reasons = 2, reasons + [f"re-proposal of {rejected['id']}, rejected by "
+                                      f"{rejected['decided_by']}{note}"]
 
     with _conn() as con:
         con.execute("BEGIN IMMEDIATE")
@@ -336,16 +350,21 @@ def plan(action: str, device: str, peer: str | None = None, value=None, reason: 
         cid = f"CHG-{n:04d}"
         status = "planned" if tier == 1 else "pending_approval"
         con.execute("INSERT INTO changes (id, created, action, device, peer, interface, params, reason, tier, "
-                    "tier_reasons, blast_radius, steps, rollback, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "tier_reasons, blast_radius, steps, rollback, status, reproposal_of) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (cid, time.time(), action, dev, p, b["iface"], json.dumps({"value": value}), reason, tier,
                      json.dumps(reasons), json.dumps(affected), json.dumps(b["steps"]),
-                     json.dumps(b["rollback"]), status))
-        audit(con, actor, "planned", cid, action=action, device=dev, peer=p, tier=tier, reasons=reasons)
+                     json.dumps(b["rollback"]), status, rejected["id"] if rejected else None))
+        audit(con, actor, "planned", cid, action=action, device=dev, peer=p, tier=tier, reasons=reasons,
+              reproposal_of=rejected["id"] if rejected else None)
         con.execute("COMMIT")
         out = _public(_row(con, cid))
     out["next_step"] = ("Tier 1: you may call apply_change now." if tier == 1 else
                         "Tier 2: a human must approve it on the dashboard (http://localhost:8051) "
                         f"or with `python change_engine.py approve {cid}`. Then call apply_change.")
+    if rejected:
+        out["next_step"] += (f" Note: this re-proposes {rejected['id']}, which a human rejected. Tell the "
+                             "user so; the dashboard shows the link between the two requests.")
     return out
 
 

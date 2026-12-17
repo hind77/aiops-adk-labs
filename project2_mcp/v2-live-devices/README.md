@@ -255,6 +255,11 @@ droit de faire : c'est [`change_engine.py`](change_engine.py), côté serveur, q
    (config, `tc`, interfaces), exécute, puis revérifie les alarmes 10 s plus tard.
 4. **`rollback_change`** exécute les commandes inverses affichées dans le dry-run.
 
+**Après un rejet**, l'agent ne repropose pas de lui-même (un agent qui insiste finit par
+obtenir un « Approve » par lassitude). Si le rejet était une erreur, demande-lui de
+reproposer : le serveur marque la nouvelle demande **↻ re-proposal of CHG-xxxx**, la force au
+niveau 2 et garde le lien dans l'audit.
+
 ### Les niveaux de risque (décidés par le serveur, jamais par le LLM)
 
 | Niveau | Quand | Effet |

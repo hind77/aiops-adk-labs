@@ -84,6 +84,16 @@ Un autre client MCP (Claude Desktop, un script) pouvait l'ignorer. En v2, la rè
 le *serveur* : peu importe le client ou ce que le modèle « veut », un changement de niveau 2
 non approuvé est refusé, et le refus est enregistré.
 
+**Et après un rejet ?** On peut rejeter par erreur, donc on n'interdit pas de reproposer.
+Le vrai danger est la **fatigue d'approbation** : un agent qui repropose en boucle finit par
+obtenir un « Approve » juste pour qu'il se taise (le même piège que les notifications MFA
+envoyées en rafale). Le compromis du projet :
+- l'**agent** ne repropose pas de lui-même : c'est toi qui le demandes ;
+- le **serveur** marque la nouvelle demande `re-proposal of CHG-xxxx`, la force au niveau 2
+  (un humain a dit non, un humain redécide) et garde le lien dans l'audit.
+
+La porte reste ouverte, mais chaque nouvelle tentative est explicite et traçable.
+
 ## 4. Le lab
 
 ```
@@ -188,7 +198,7 @@ C'est le fichier le plus important de l'étape 4. Constantes à connaître :
 choisit une action dans cette liste, et le serveur fabrique lui-même les commandes. Un LLM
 ne peut donc pas glisser une commande arbitraire sur un routeur.
 
-**[`_build()`](change_engine.py#L248)** lit l'état réel et prépare, pour chaque action, les
+**[`_build()`](change_engine.py#L252)** lit l'état réel et prépare, pour chaque action, les
 commandes, les commandes inverses et le niveau de base :
 - `interface_up` → `no shutdown`, rollback `shutdown`, niveau 1 (restaure) ;
 - `interface_down` → `shutdown`, niveau 2 (coupe un lien) ;
@@ -199,22 +209,23 @@ commandes, les commandes inverses et le niveau de base :
 
 Il refuse aussi ce qui n'a pas de sens (« déjà up : rien à faire »).
 
-**[`plan()`](change_engine.py#L297)** ajoute les **escalades** vers le niveau 2 : core touché,
-[`blast_radius()`](change_engine.py#L235) > 1, budget automatique épuisé. Un seul changement
-ouvert à la fois par équipement.
+**[`plan()`](change_engine.py#L301)** ajoute les **escalades** vers le niveau 2 : core touché,
+[`blast_radius()`](change_engine.py#L239) > 1, budget automatique épuisé, ou **nouvelle
+proposition d'un changement rejeté** (même action, même équipement, même voisin : la colonne
+`reproposal_of` garde le lien). Un seul changement ouvert à la fois par équipement.
 
-**[`decide()`](change_engine.py#L352)** = approuver ou rejeter. Appelée **uniquement** par le
+**[`decide()`](change_engine.py#L371)** = approuver ou rejeter. Appelée **uniquement** par le
 tableau de bord et la CLI. Elle n'existe pas en outil MCP : c'est ce qui garantit que l'agent
 ne s'approuve pas lui-même.
 
-**[`apply()`](change_engine.py#L375)** refuse si :
+**[`apply()`](change_engine.py#L394)** refuse si :
 - le changement est de niveau 2 et pas encore approuvé ;
 - le dry-run a plus de 15 min ;
 - l'état du routeur a changé depuis le dry-run (il recalcule les commandes et compare).
 
 Sinon, il prend un snapshot avant, exécute, puis prend un snapshot après.
 
-**L'audit — [`audit()`](change_engine.py#L97) et [`verify_audit()`](change_engine.py#L108)**
+**L'audit — [`audit()`](change_engine.py#L100) et [`verify_audit()`](change_engine.py#L111)**
 - Table SQLite protégée par deux **triggers** ([L76](change_engine.py#L76)) qui interdisent
   `UPDATE` et `DELETE` : on ne peut qu'ajouter.
 - Chaque entrée contient le **hash SHA-256 de la précédente**. Si quelqu'un modifie le
@@ -234,7 +245,8 @@ L'instruction impose :
 - la méthode de diagnostic (alarmes → `probable_root_cause` → topologie → preuves) ;
 - le réflexe « OSPF down mais lien OK → comparer `get_running_config` des deux côtés » ;
 - le cycle de changement : dry-run, puis application directe si niveau 1, ou **arrêt** et
-  attente de ton approbation si niveau 2 ; ne jamais réessayer un changement refusé.
+  attente de ton approbation si niveau 2 ; ne jamais réessayer un changement refusé ;
+  après un **rejet**, ne reproposer que si tu le demandes.
 
 Pas de `require_confirmation` ici : la protection est dans le serveur, pas dans le client.
 
@@ -374,6 +386,19 @@ Attends ~45 s, puis demande `Find the root cause and fix it.`. Attendu :
    alarmes effacées.
 5. Bonus : `Roll back CHG-xxxx` → l'interface est recoupée (le rollback fait partie du plan
    approuvé), puis `python chaos.py heal`.
+
+**Le rejet (et l'erreur de clic) :**
+
+```powershell
+python chaos.py inject device-crash
+```
+
+Attends ~45 s, puis demande `Find the root cause and fix it.`. Attendu :
+1. `plan_change(restart_device, MTL-DIST-01)` → **niveau 2**, dry-run `not reversible`.
+2. Clique **Reject**, puis dis-le à l'agent → il prend acte et **ne repropose pas**.
+3. « Oups, c'était une erreur » : écris `I rejected it by mistake, propose it again` →
+   nouvelle demande marquée **↻ re-proposal of CHG-xxxx** sur le tableau de bord, au niveau 2.
+4. Approuve-la, dis `approved` → le routeur redémarre. Termine par `python chaos.py heal`.
 
 **Le journal d'audit :**
 
