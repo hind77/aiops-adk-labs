@@ -94,6 +94,13 @@ envoyées en rafale). Le compromis du projet :
 
 La porte reste ouverte, mais chaque nouvelle tentative est explicite et traçable.
 
+**Leçon tirée d'un vrai test.** Après un rejet, l'agent a quand même appelé `apply_change`
+(refusé par le serveur, donc sans danger), puis il a demandé « d'approuver sur le tableau de
+bord »… un changement rejeté, qui n'a plus de bouton Approve. Le refus disait seulement
+« only planned or approved changes can be applied » : l'agent a inventé la suite. Depuis,
+chaque refus contient un `next_step` qui dit quoi faire à la place. **Un modèle suit mieux
+la réponse d'un outil, lue au moment où il décide, qu'une règle de son prompt.**
+
 ## 4. Le lab
 
 ```
@@ -218,7 +225,7 @@ proposition d'un changement rejeté** (même action, même équipement, même vo
 tableau de bord et la CLI. Elle n'existe pas en outil MCP : c'est ce qui garantit que l'agent
 ne s'approuve pas lui-même.
 
-**[`apply()`](change_engine.py#L394)** refuse si :
+**[`apply()`](change_engine.py#L399)** refuse si :
 - le changement est de niveau 2 et pas encore approuvé ;
 - le dry-run a plus de 15 min ;
 - l'état du routeur a changé depuis le dry-run (il recalcule les commandes et compare).

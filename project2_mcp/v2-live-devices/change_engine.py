@@ -384,11 +384,16 @@ def decide(change_id: str, approve: bool, actor: str, note: str = "") -> dict:
         return _public(_row(con, r["id"]))
 
 
-def _refuse(con, cid: str, actor: str, why: str) -> dict:
+def _refuse(con, cid: str, actor: str, why: str, next_step: str = "") -> dict:
+    """Log the refusal. `next_step` tells the agent what to do instead: a model follows the
+    tool's answer, read at the moment it decides, better than a rule in its prompt."""
     con.execute("BEGIN IMMEDIATE")
     audit(con, actor, "refused", cid, why=why)
     con.execute("COMMIT")
-    return {"change_id": cid, "refused": True, "why": why}
+    out = {"change_id": cid, "refused": True, "why": why}
+    if next_step:
+        out["next_step"] = next_step
+    return out
 
 
 def apply(change_id: str, actor: str = "agent") -> dict:
@@ -398,7 +403,15 @@ def apply(change_id: str, actor: str = "agent") -> dict:
             return {"error": f"Unknown change '{change_id}'."}
         cid = r["id"]
         if r["status"] == "pending_approval":
-            return _refuse(con, cid, actor, "tier 2 change not approved by a human yet")
+            return _refuse(con, cid, actor, "tier 2 change not approved by a human yet",
+                           "Stop. Tell the user the change waits for approval on the dashboard "
+                           "(http://localhost:8051); call apply_change only after they say it was approved.")
+        if r["status"] == "rejected":
+            note = f" ({r['decision_note']})" if r["decision_note"] else ""
+            return _refuse(con, cid, actor, f"rejected by {r['decided_by']}{note}: it can no longer be approved",
+                           "Do not ask the user to approve it: a rejected change has no approve button. "
+                           "Tell the user it was rejected and stop. Only if the user says the reject was a "
+                           "mistake, call plan_change again: it will be marked as a re-proposal for a new decision.")
         if r["status"] not in ("planned", "approved"):
             return _refuse(con, cid, actor, f"status is {r['status']}: only planned (tier 1) or approved "
                                             "(tier 2) changes can be applied")
