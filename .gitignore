@@ -15,3 +15,6 @@ guides-pdf/
 
 # Faults injected by project2_mcp/v2-live-devices/chaos.py (local lab state)
 .chaos_state.json
+
+# Change engine of project2 v2 (local changes and audit log)
+project2_mcp/v2-live-devices/changes.db

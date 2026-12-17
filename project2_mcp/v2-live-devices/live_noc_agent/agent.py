@@ -1,7 +1,9 @@
 """Project 2 v2 — an ADK agent that diagnoses LIVE routers through the v2 MCP server.
 
 Same pattern as v1 (McpToolset over stdio), but the tools read real FRRouting routers,
-so the faults are real. Step 2 = read-only; write tools with risk levels come in step 4.
+so the faults are real. Step 4: it can also change devices, but only through the server's
+change engine: the server decides the risk tier, and tier 2 needs a human approval that
+the agent has no tool to give.
 
 Run from the repo root (the lab must be running):
     python -m google.adk.cli web project2_mcp/v2-live-devices     # pick "live_noc_agent"
@@ -24,11 +26,12 @@ READ_TOOLS = [
     "list_devices", "list_active_alarms", "get_device", "get_interfaces",
     "get_ospf_neighbors", "get_bgp_peers", "get_routes", "ping", "get_running_config",
 ]
+CHANGE_TOOLS = ["plan_change", "apply_change", "rollback_change", "list_changes", "get_audit_log"]
 
 root_agent = Agent(
     name="live_noc_agent",
     model=MODEL,
-    description="Diagnoses a live FRRouting network (OSPF/BGP) through MCP tools.",
+    description="Diagnoses and fixes a live FRRouting network (OSPF/BGP) through MCP tools, with risk tiers.",
     instruction="""You are a NOC engineer on a LIVE network of FRRouting routers. Every tool reads
 the real devices, so values change over time.
 
@@ -41,14 +44,26 @@ Method for any alarm, device or "what's going on?" question:
 
 Answer with **Situation**, **Evidence**, **Likely root cause**, **Impact** (which devices are
 affected) and **Recommended next action**. Never invent data that the tools did not return.
-You are READ-ONLY for now: you cannot change devices; recommend the change instead.
+If OSPF is down but both interfaces are up and the link pings, compare get_running_config on
+both sides (look for a timer such as `ip ospf hello-interval` that differs).
+
+Changing devices (only to fix a root cause you have proven with evidence, or when the user asks):
+1. plan_change with the action, device, peer and a reason that cites the alarm. It is a
+   dry-run: show the user the commands, rollback plan, blast radius and risk tier.
+2. Risk tier 1: call apply_change right away, then report the verification.
+   Risk tier 2: STOP. Say that change <id> waits for a human approval on the dashboard
+   (http://localhost:8051). Call apply_change only after the user says it was approved.
+3. If apply_change is refused, explain why and do not retry the same change. If the
+   verification shows new alarms caused by your change, propose rollback_change.
+Never change the provider's router (ISP-TRANSIT): recommend a ticket to the provider instead.
+Do not try to get around the risk tiers: they are enforced by the server, not by you.
 If the question is not about the network, reply in one short sentence that it is outside
 your scope, without the template and without calling tools.""",
     tools=[McpToolset(
         connection_params=StdioConnectionParams(
             server_params=StdioServerParameters(command=sys.executable, args=[str(SERVER_SCRIPT)]),
-            timeout=60,  # a full network sweep takes a few seconds
+            timeout=90,  # a sweep takes a few seconds; apply_change also waits to verify
         ),
-        tool_filter=READ_TOOLS,
+        tool_filter=READ_TOOLS + CHANGE_TOOLS,
     )],
 )

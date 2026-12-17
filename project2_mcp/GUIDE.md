@@ -126,6 +126,8 @@ if not read_only:
 **L'instruction** impose la méthode de diagnostic : vue d'ensemble → `get_device` et
 chaîne amont → statistiques d'interface → corrélation temporelle des alarmes.
 Format : *Situation / Evidence / Likely root cause / Recommended next action*.
+Une question hors sujet (la météo…) reçoit une seule phrase « hors de mon périmètre »,
+sans le template et sans appel d'outil.
 
 ### 4.3 `test_client.py` — un client MCP « à la main », sans LLM
 
@@ -184,6 +186,8 @@ adk web project2_mcp
 ```
 
 Ouvre http://localhost:8000 et choisis **alarm_console_agent**.
+(Si `adk.exe` est bloqué : `python -m google.adk.cli web project2_mcp`. Si le port 8000 est
+pris : ajoute `--port 8080`.)
 
 | Question | Ce que tu dois observer |
 |---|---|
@@ -235,6 +239,7 @@ Redémarre Claude Desktop : les outils `noc-alarm-console` apparaissent.
 | `adk.exe` bloqué (« An Application Control policy has blocked this file ») | Smart App Control de Windows bloque le lanceur. Utilise `python -m google.adk.cli web project2_mcp` |
 | `ModuleNotFoundError: mcp.server.mcpserver` | SDK MCP v1 installé. `pip install "mcp>=2,<3"` |
 | L'agent ne voit aucun outil / timeout | Le serveur plante au démarrage : lance `python project2_mcp/alarm_server.py --reset` pour voir l'erreur |
+| `adk web` : port 8000 déjà pris | Un autre `adk web` tourne : ajoute `--port 8080`, ou `Ctrl+C` dans l'autre terminal |
 | `Alarm 1005 not found or not active` | Elle a déjà été acquittée : fais `--reset` |
 | `404 NOT_FOUND ... model` / `429` | Voir le guide du Projet 1 (modèle dans `.env`, limite du free tier) |
 
@@ -248,3 +253,17 @@ Redémarre Claude Desktop : les outils `noc-alarm-console` apparaissent.
    si l'agent la relie à MTL-CORE-01 (son amont). Fais `--reset` après.
 4. **Utilise la resource** : modifie l'agent pour qu'il lise `noc://topology` en début de
    conversation au lieu d'appeler `get_device` à chaque fois.
+
+## 8. La suite : la v2 avec de vrais routeurs
+
+La v1 a deux limites :
+- les données sont figées : les alarmes sont écrites à la main ;
+- la seule protection de l'écriture est côté client (`require_confirmation`).
+
+La **v2** ([`v2-live-devices/`](v2-live-devices/GUIDE.md)) corrige les deux :
+- 6 routeurs FRRouting tournent dans Docker ;
+- les alarmes sont calculées sur l'état réel, et `chaos.py` provoque de vraies pannes ;
+- l'agent peut réparer, avec des niveaux de risque, une approbation humaine et un journal
+  d'audit **imposés par le serveur**.
+
+Lis son [guide](v2-live-devices/GUIDE.md) avant de la lancer.

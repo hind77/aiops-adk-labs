@@ -5,7 +5,8 @@ real commands on the routers (`docker exec <device> vtysh -c "show ..."`) and th
 are computed by comparing the live state with the expected network (inventory.py),
 the way a real NMS does.
 
-Step 2 = read-only tools. Write tools with risk levels come in step 4.
+Step 2 = read-only tools. Step 4 adds change tools: the agent can only plan a change;
+change_engine.py decides its risk tier, and tier 2 needs a human approval the agent cannot give.
 
 Start the lab first (lab/README), then:
     python project2_mcp/v2-live-devices/test_client.py     # raw MCP, no LLM
@@ -26,9 +27,13 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import change_engine as ce  # noqa: E402
 import inventory as inv  # noqa: E402
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
+PLANNING = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False)
+WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=True, open_world_hint=False)
+VERIFY_SECONDS = 10    # wait after a change before checking the alarms again
 LOSS_PINGS = 10         # probes per link: enough to catch ~30% random loss reliably
 HIGH_LATENCY_MS = 50.0  # above this average RTT on a link -> MINOR alarm
 CACHE_SECONDS = 5       # one sweep serves all tool calls of one agent turn
@@ -440,6 +445,93 @@ def get_running_config(device: str) -> str:
     """
     dev, err = _resolve(device)
     return err["error"] if err else vtysh(dev, "show running-config")
+
+
+# --------------------------------------------------------------------------- change tools (step 4)
+
+def _verify(res: dict, before: set[str]) -> dict:
+    time.sleep(VERIFY_SECONDS)
+    alarms = sweep(force=True)["alarms"]
+    now = {a["id"] for a in alarms}
+    res["verification"] = {
+        "waited_seconds": VERIFY_SECONDS,
+        "alarms_cleared": sorted(before - now),
+        "new_alarms": sorted(now - before),
+        "active_alarms_now": len(alarms),
+        "note": "OSPF can need up to 40 s to converge: re-check list_active_alarms if something is pending.",
+    }
+    return res
+
+
+@mcp.tool(annotations=PLANNING)
+def plan_change(action: str, device: str, reason: str, peer: str | None = None,
+                value: int | None = None) -> dict:
+    """Dry-run a change: nothing is modified. Returns the exact commands, the rollback plan,
+    the blast radius and the risk tier decided by the server's policy, plus a change_id.
+
+    Actions:
+      interface_up       no shutdown of the interface towards `peer`
+      interface_down     shutdown of the interface towards `peer`
+      remove_impairment  remove tc netem loss/delay on the interface towards `peer`
+      set_ospf_hello     OSPF hello interval towards `peer` (`value` seconds; omit = default 10)
+      restart_device     power-cycle the router (no peer)
+
+    Args:
+        action: One of the actions above.
+        device: Device to change.
+        reason: Why: the alarm or evidence that justifies the change.
+        peer: The device at the other end of the link (all actions except restart_device).
+        value: Only for set_ospf_hello.
+    """
+    return ce.plan(action, device, peer, value, reason)
+
+
+@mcp.tool(annotations=WRITE)
+def apply_change(change_id: str) -> dict:
+    """Apply a planned change. The server refuses a tier-2 change that a human has not
+    approved, a dry-run older than 15 min, or a device whose state changed since the dry-run.
+    Returns the commands run, the config diff and a verification of the alarms.
+
+    Args:
+        change_id: The id returned by plan_change, e.g. "CHG-0001".
+    """
+    before = {a["id"] for a in sweep(force=True)["alarms"]}
+    res = ce.apply(change_id)
+    return _verify(res, before) if res.get("status") == "applied" else res
+
+
+@mcp.tool(annotations=WRITE)
+def rollback_change(change_id: str) -> dict:
+    """Undo an applied change with the rollback commands shown in its dry-run.
+
+    Args:
+        change_id: The id of an applied change.
+    """
+    before = {a["id"] for a in sweep(force=True)["alarms"]}
+    res = ce.rollback(change_id)
+    return _verify(res, before) if res.get("status") == "rolled_back" else res
+
+
+@mcp.tool(annotations=READ_ONLY)
+def list_changes(limit: int = 10) -> list[dict]:
+    """Recent changes with their status: planned, pending_approval, approved, rejected,
+    applied, rolled_back, failed, stale or expired.
+
+    Args:
+        limit: How many, most recent first.
+    """
+    return ce.list_changes(max(1, min(int(limit), 50)))
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_audit_log(limit: int = 20) -> dict:
+    """The append-only audit log (who planned, approved, applied, refused what) and the
+    result of its hash-chain integrity check.
+
+    Args:
+        limit: How many entries, most recent first.
+    """
+    return {"integrity": ce.verify_audit(), "entries": ce.audit_entries(max(1, min(int(limit), 100)))}
 
 
 @mcp.resource("noc://topology", mime_type="text/plain", description="Expected topology from the inventory")

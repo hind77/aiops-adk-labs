@@ -1,7 +1,9 @@
 """Project 2 v2 — live NOC dashboard for the FRRouting lab (no LLM, no API key).
 
 It reuses the MCP server's alarm engine (device_server.sweep): a background thread polls
-the real routers every few seconds, and the page refreshes itself. Read-only.
+the real routers every few seconds, and the page refreshes itself. It never touches a
+router: its only write is the human approval of tier-2 changes (step 4), which the agent
+cannot give itself.
 
 Run from the repo root (the lab must be running):
     python project2_mcp/v2-live-devices/dashboard.py      # then open http://localhost:8051
@@ -10,6 +12,8 @@ Run from the repo root (the lab must be running):
 from __future__ import annotations
 
 import html
+import os
+from urllib.parse import parse_qs
 import sys
 import threading
 import time
@@ -17,14 +21,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import change_engine as ce  # noqa: E402
 import device_server as srv  # noqa: E402
 import inventory as inv  # noqa: E402
 
-PORT = 8051
+PORT = int(os.getenv("DASHBOARD_PORT", "8051"))
 POLL_SECONDS = 5
 
 SEV = {"CRITICAL": "#ff5c5c", "MAJOR": "#ffb347", "MINOR": "#6cb8ff"}
 OK, BAD, WARN, MUTED = "#4cd98a", "#ff5c5c", "#ffb347", "#7c869a"
+STATUS = {"planned": MUTED, "pending_approval": WARN, "approved": OK, "applied": OK, "rejected": MUTED,
+          "rolled_back": "#c58cff", "failed": BAD, "rollback_failed": BAD, "stale": MUTED, "expired": MUTED}
 
 _state: dict = {"data": None, "error": None, "took": 0.0}
 
@@ -47,6 +54,48 @@ def _e(v) -> str:
 
 def _badge(text, color) -> str:
     return f'<span class="badge" style="border-color:{color};color:{color}">{_e(text)}</span>'
+
+
+def changes_html() -> str:
+    changes = ce.list_changes(8)
+    if not changes:
+        rows = "<tr><td colspan=6 class='sub'>No change yet. The agent proposes changes with plan_change.</td></tr>"
+    else:
+        rows = ""
+        for c in changes:
+            target = c["device"] + (f" → {c['peer']}" if c["peer"] else "")
+            cmds = "".join(f"<div><code>{_e(x)}</code></div>" for x in c["dry_run"])
+            back = "".join(f"<div class='sub'>rollback: <code>{_e(x)}</code></div>" for x in c["rollback_plan"])
+            decision = ""
+            if c["status"] == "pending_approval":
+                decision = (f"<form method='post' action='/decide' class='act'>"
+                            f"<input type='hidden' name='id' value='{_e(c['change_id'])}'>"
+                            f"<button name='decision' value='approve' class='ok'>Approve</button>"
+                            f"<button name='decision' value='reject' class='no'>Reject</button></form>")
+            elif c["decided_by"]:
+                decision = f"<div class='sub'>{_e(c['status'])} by {_e(c['decided_by'])}</div>"
+            tier_c = WARN if c["risk_tier"] == 2 else OK
+            rows += (f"<tr><td><b>{_e(c['change_id'])}</b><div class='sub'>{_e(c['created'][11:])}</div></td>"
+                     f"<td>{_e(c['action'])}<div class='sub'>{_e(target)}</div>"
+                     f"<div class='sub'>{_e(c['reason'])}</div></td>"
+                     f"<td>{_badge('TIER ' + str(c['risk_tier']), tier_c)}"
+                     + "".join(f"<div class='sub'>{_e(r)}</div>" for r in c["tier_reasons"])
+                     + f"<div class='sub'>blast radius: {_e(', '.join(c['blast_radius']))}</div></td>"
+                     f"<td>{cmds}{back}</td>"
+                     f"<td>{_badge(c['status'].replace('_', ' '), STATUS.get(c['status'], MUTED))}</td>"
+                     f"<td>{decision}</td></tr>")
+    integrity = ce.verify_audit()
+    chain = (_badge(f"hash chain OK · {integrity['entries']} entries", OK) if integrity["ok"]
+             else _badge(f"TAMPERED at entry {integrity['broken_at_seq']}", BAD))
+    log = "".join(f"<tr><td class='sub'>{e['seq']}</td><td class='sub'>{_e(e['ts'][11:])}</td><td>{_e(e['actor'])}</td>"
+                  f"<td>{_e(e['event'])}</td><td>{_e(e['change_id'])}</td>"
+                  f"<td class='sub'>{_e(e['details'].get('why') or e['details'].get('note') or '')}</td>"
+                  f"<td><code>{_e(e['hash'])}</code></td></tr>" for e in ce.audit_entries(10))
+    return (f"<h2>Change requests</h2><table><tr><th>Change</th><th>Action</th><th>Risk (server policy)</th>"
+            f"<th>Dry-run</th><th>Status</th><th>Human decision</th></tr>{rows}</table>"
+            f"<h2>Audit log {chain}</h2><table><tr><th>#</th><th>Time</th><th>Actor</th><th>Event</th>"
+            f"<th>Change</th><th>Note</th><th>Hash</th></tr>"
+            f"{log or '<tr><td colspan=7 class=sub>empty</td></tr>'}</table>")
 
 
 def render() -> str:
@@ -138,6 +187,7 @@ def render() -> str:
 
     body = f"""<div class="tiles">{tiles}</div>
 <h2>Alarms</h2>{alarm_table}
+{changes_html()}
 <h2>Devices</h2><table><tr><th>Device</th><th>Role</th><th>Site</th><th>Loopback</th><th>Upstream</th>
 <th>Status</th><th>Reachable</th><th>Routing</th><th></th></tr>{dev_rows}</table>
 <h2>Links</h2><table><tr><th>Proto</th><th>Side A</th><th>Side B</th><th>Quality (10 probes)</th></tr>{link_rows}</table>
@@ -158,10 +208,12 @@ table{{width:100%;border-collapse:collapse;background:#121828;border-radius:10px
 th,td{{text-align:left;padding:8px 10px;border-bottom:1px solid #1f2740;vertical-align:top}}
 th{{color:#9aa4b8;font-weight:600;font-size:12px;background:#161d30}}
 .badge{{border:1px solid;border-radius:999px;padding:1px 8px;font-size:11px;margin-right:4px;white-space:nowrap}}
+.act button{{border:1px solid;border-radius:6px;padding:3px 10px;margin:0 4px 4px 0;cursor:pointer;background:#121828;font-size:12px}}
+button.ok{{color:#4cd98a;border-color:#4cd98a}} button.no{{color:#ff5c5c;border-color:#ff5c5c}}
 .dim{{opacity:.55}} code{{color:#c58cff;font-size:12px}} .ok{{background:#121828;border-radius:10px;padding:14px}}
 </style></head><body>
 <h1>NOC Live Console · FRRouting lab</h1>
-<div class="sub">Live state of the Docker routers, computed by the MCP server's alarm engine · read-only</div>
+<div class="sub">Live state of the Docker routers, computed by the MCP server's alarm engine · the only action here is approving or rejecting tier-2 changes</div>
 {body}</body></html>"""
 
 
@@ -173,6 +225,21 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
+
+    def do_POST(self):  # noqa: N802
+        """Human approval of a tier-2 change. Only from this page (same origin)."""
+        origin = self.headers.get("Origin", "")
+        if self.path != "/decide" or origin not in ("", f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}"):
+            self.send_error(403)
+            return
+        form = parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())
+        cid, decision = form.get("id", [""])[0], form.get("decision", [""])[0]
+        if decision in ("approve", "reject"):
+            ce.decide(cid, decision == "approve", "human:dashboard",
+                      "approved on the dashboard" if decision == "approve" else "rejected on the dashboard")
+        self.send_response(303)
+        self.send_header("Location", "/")
+        self.end_headers()
 
     def log_message(self, *args):
         pass

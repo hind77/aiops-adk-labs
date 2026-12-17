@@ -53,7 +53,7 @@ Each one teaches one concept, and the third one connects the first two:
 | # | Project | Concept | Status | What it does |
 |---|---------|---------|--------|--------------|
 | 1 | **Runbook Assistant** ([`project1_rag/`](project1_rag/)) | RAG | ✅ Complete (4 versions + benchmark) | Answers alarm questions from NOC runbooks and past incidents, with citations |
-| 2 | **Alarm Console** ([`project2_mcp/`](project2_mcp/)) | MCP | 🚧 In progress | An MCP server that exposes a simulated alarm console (alarms, topology, interfaces, ack) and an ADK agent that uses it |
+| 2 | **Alarm Console** ([`project2_mcp/`](project2_mcp/)) | MCP | 🚧 In progress | v1: an MCP server over a simulated alarm console (alarms, topology, interfaces, ack) and an ADK agent that uses it. v2: 6 real FRRouting routers in Docker, a chaos script, and an agent that fixes faults under server-enforced risk tiers |
 | 3 | **Incident Triage** ([`project3_a2a/`](project3_a2a/)) | A2A | 🚧 In progress | An orchestrator agent that finds and calls the agents from projects 1 and 2 over A2A, then writes one incident brief |
 
 ```
@@ -197,6 +197,14 @@ Try:
 into Claude Desktop's MCP config and replace the two paths. On Windows the Python path is
 `.venv\Scripts\python.exe`.
 
+**Version 2 — live devices:** `project2_mcp/v2-live-devices/` replaces the SQLite data with
+6 FRRouting routers in Docker (OSPF + eBGP). Alarms are computed from the live state and
+correlated to a root cause. `chaos.py` injects real faults. The agent can fix them through
+`plan_change` / `apply_change`. The server decides the risk tier: tier 1 runs automatically,
+tier 2 needs a human approval on the dashboard. There is no MCP tool for approving, and
+every step goes to a hash-chained, append-only audit log. Requires Docker Desktop.
+See `project2_mcp/v2-live-devices/GUIDE.md` (French).
+
 **Extend it:** add a `get_syslog(device)` tool, a `put_in_maintenance(device, change_id)`
 write tool (with confirmation), or swap SQLite for a real read-only API.
 
@@ -274,6 +282,8 @@ project1_rag/             Project 1 (RAG), one folder per version:
   v3-many-tools/          noc_world.py, ingest.py, evaluate.py + runbook_agent_v3/
   v4-robustness/          + agent_eval.py, plots.py, REPORT.md, results/ + runbook_agent_v4/
 project2_mcp/             alarm_server.py (MCP) + alarm_console_agent/ + test_client.py + dashboard.py
+  v2-live-devices/        lab/ (Docker + FRR configs), device_server.py, change_engine.py, chaos.py,
+                          dashboard.py + live_noc_agent/
 project3_a2a/             runbook_service.py, diagnostics_service.py (A2A servers)
   agents/triage_orchestrator/   A2A client agent
 ```

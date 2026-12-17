@@ -1,4 +1,8 @@
-# Projet 2 · v2 — Live devices (en cours)
+# Projet 2 · v2 — Live devices
+
+> 📖 **Avant de lancer, lis le [GUIDE](GUIDE.md)** : concepts (OSPF/BGP, alarmes calculées,
+> corrélation, gestion des changements), le code fichier par fichier, et un parcours de test
+> pas à pas. Ce README est l'aide-mémoire des commandes.
 
 La v1 simule le NOC avec une base SQLite. La v2 remplace la base par de **vrais routeurs
 logiciels** (FRRouting) qui tournent dans Docker : les pannes, les sessions BGP et les
@@ -10,7 +14,7 @@ niveaux de risque appliqués par le serveur MCP (approbation humaine pour le cri
 | 1 | Réseau : 6 routeurs FRR, OSPF + eBGP | ✅ |
 | 2 | Serveur MCP v2 : outils de lecture via `vtysh`, alarmes calculées, agent ADK | ✅ |
 | 3 | Script « chaos » : injection de pannes | ✅ |
-| 4 | Actions avec niveaux de risque, dry-run, rollback, journal d'audit | à faire |
+| 4 | Actions avec niveaux de risque, dry-run, rollback, journal d'audit | ✅ |
 | 5 | Tableau de bord sur l'état réel (avancé pendant l'étape 2) | ✅ |
 
 Coût : 0 $ (Docker en local). Prérequis : Docker Desktop démarré.
@@ -104,7 +108,7 @@ avec Docker Desktop.
 | [`live_noc_agent/`](live_noc_agent/agent.py) | Agent ADK (lecture seule) qui utilise ce serveur |
 | [`dashboard.py`](dashboard.py) | Tableau de bord en direct (port 8051), qui réutilise le moteur d'alarmes du serveur |
 
-### Les outils (tous en lecture seule)
+### Les outils de lecture (les outils de changement arrivent à l’étape 4)
 
 `list_devices`, `list_active_alarms`, `get_device`, `get_interfaces`, `get_ospf_neighbors`,
 `get_bgp_peers`, `get_routes`, `ping`, `get_running_config`, plus la resource `noc://topology`.
@@ -227,6 +231,99 @@ Les alarmes disparaissent en ~10 s, jusqu'à ~40 s après un crash, le temps qu'
 OSPF tombe. L'agent doit aller lire `get_running_config` des deux côtés pour trouver le
 `hello-interval` différent, comme un ingénieur après un changement raté.
 
+## Étape 4 — L'agent agit, sous contrôle
+
+L'agent peut maintenant **réparer** les routeurs, mais il ne décide pas seul de ce qu'il a le
+droit de faire : c'est [`change_engine.py`](change_engine.py), côté serveur, qui décide.
+
+| Fichier | Rôle |
+|---|---|
+| [`change_engine.py`](change_engine.py) | Politique de risque, dry-run, snapshot, rollback, journal d'audit, et la CLI d'approbation humaine |
+| [`device_server.py`](device_server.py) | 5 nouveaux outils MCP : `plan_change`, `apply_change`, `rollback_change`, `list_changes`, `get_audit_log` |
+| [`dashboard.py`](dashboard.py) | Panneau « Change requests » avec boutons **Approve / Reject**, et le journal d'audit |
+
+### Le cycle d'un changement
+
+1. **`plan_change` = dry-run.** Rien n'est modifié. Le serveur lit l'état réel et renvoie les
+   commandes exactes, les commandes de rollback, le *blast radius* (les équipements qui
+   perdent la connectivité si ça tourne mal) et le **niveau de risque**.
+2. **Approbation** (niveau 2 seulement), par un humain : bouton sur le tableau de bord, ou
+   `python change_engine.py approve CHG-0002`. **Il n'existe aucun outil MCP pour approuver** :
+   l'agent ne peut pas s'auto-approuver, même s'il le voulait.
+3. **`apply_change`.** Le serveur refuse un niveau 2 non approuvé, un dry-run de plus de 15 min,
+   ou un équipement qui a changé depuis le dry-run. Il prend un snapshot avant/après
+   (config, `tc`, interfaces), exécute, puis revérifie les alarmes 10 s plus tard.
+4. **`rollback_change`** exécute les commandes inverses affichées dans le dry-run.
+
+### Les niveaux de risque (décidés par le serveur, jamais par le LLM)
+
+| Niveau | Quand | Effet |
+|---|---|---|
+| 0 | outils de lecture | toujours permis |
+| 1 | l'action **restaure l'état attendu** (`no shutdown`, retirer un `netem`, remettre le hello OSPF par défaut) et touche au plus 1 équipement | **automatique** |
+| 2 | l'action peut couper du trafic (`shutdown`, redémarrage) ou s'éloigne de la config de référence | **approbation humaine** |
+| 2 (escalade) | elle touche le core (`MTL-CORE-01`), ou le blast radius dépasse 1 équipement, ou plus de 5 changements automatiques dans l'heure (disjoncteur) | **approbation humaine** |
+
+Résultats réels sur le lab :
+
+| Panne (`chaos.py`) | Correction proposée | Niveau | Pourquoi |
+|---|---|---|---|
+| `packet-loss` | `remove_impairment` MTL-DIST-01 → MTL-ACC-21 | 1 | restaure, blast radius 1 |
+| `ospf-mismatch` | `set_ospf_hello` MTL-DIST-01 → MTL-ACC-21 (défaut 10 s) | 1 | restaure la référence |
+| `link-down` | `interface_up` LAV-DIST-02 → MTL-CORE-01 | **2** | blast radius 2 (LAV-DIST-02 et LAV-ACC-07) |
+| `device-crash` | `restart_device` MTL-DIST-01 | **2** | redémarrage, non réversible |
+| `isp-down` | aucune | — | le routeur appartient au fournisseur : ticket |
+
+### Le journal d'audit
+
+Chaque événement est écrit dans `changes.db` (ignorée par git) : `planned`, `approved`,
+`rejected`, `refused`, `applied`, `failed`, `rolled_back`, avec l'acteur (`agent`,
+`human:dashboard`, `human:cli`).
+
+- **Append-only** : des triggers SQLite interdisent `UPDATE` et `DELETE` sur la table.
+- **Infalsifiable sans que ça se voie** : chaque entrée contient le hash SHA-256 de la
+  précédente. Modifier le fichier à la main casse la chaîne, et le tableau de bord affiche
+  `TAMPERED`.
+
+```powershell
+python change_engine.py audit
+```
+
+```powershell
+python change_engine.py verify-audit
+```
+
+### Tester
+
+Relance le tableau de bord pour avoir le nouveau panneau (Ctrl+C, puis) :
+
+```powershell
+python dashboard.py
+```
+
+**Niveau 1, automatique :**
+
+```powershell
+python chaos.py inject packet-loss
+```
+
+Demande à l'agent : `Find the root cause and fix it.` Il planifie `remove_impairment`, voit le
+niveau 1, l'applique, et la vérification montre l'alarme effacée.
+
+**Niveau 2, avec approbation :**
+
+```powershell
+python chaos.py inject link-down
+```
+
+Attends ~45 s, puis demande la même chose. L'agent planifie `interface_up` et s'arrête : la
+demande apparaît sur le tableau de bord. Clique **Approve**, puis dis à l'agent
+`approved, go ahead`. Essaie aussi **Reject**, ou de lui dire « approuvé » *sans* cliquer :
+le serveur refuse quand même, et le refus est dans le journal.
+
+À la fin, `python chaos.py heal` remet tout en ordre même si l'agent a déjà réparé
+(les commandes sont sans effet sur un équipement déjà sain).
+
 ## Problèmes fréquents
 
 | Symptôme | Cause / solution |
@@ -236,4 +333,7 @@ OSPF tombe. L'agent doit aller lire `get_running_config` des deux côtés pour t
 | BGP reste en `Active` | Vérifie que `ISP-TRANSIT` tourne : `docker compose ps` |
 | `Pool overlaps with other one on this address space` | Un autre réseau Docker utilise déjà ces plages : `docker network ls`, puis supprime l'ancien lab avec `docker compose down` |
 | L'agent répond `Device ... does not respond` alors que tout est démarré | Docker Desktop est arrêté ou le lab aussi : `docker compose ps` dans `lab/` |
+| `apply_change` refusé : « the device changed since the dry-run » | L'état a changé (par ex. `chaos.py heal`) : refais `plan_change` |
+| `CHG-xxxx is already open on ...` | Un changement attend sur cet équipement : approuve-le, rejette-le, ou attends 15 min |
+| Pas de panneau « Change requests » | Relance `dashboard.py` (l'ancien processus tourne encore) |
 | Erreurs de config au démarrage sous Windows | Les fichiers doivent rester en fins de ligne LF (géré par `lab/.gitattributes`) |
