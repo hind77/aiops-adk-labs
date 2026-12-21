@@ -53,7 +53,7 @@ Each one teaches one concept, and the third one connects the first two:
 | # | Project | Concept | Status | What it does |
 |---|---------|---------|--------|--------------|
 | 1 | **Runbook Assistant** ([`project1_rag/`](project1_rag/)) | RAG | ✅ Complete (4 versions + benchmark) | Answers alarm questions from NOC runbooks and past incidents, with citations |
-| 2 | **Alarm Console** ([`project2_mcp/`](project2_mcp/)) | MCP | 🚧 In progress | v1: an MCP server over a simulated alarm console (alarms, topology, interfaces, ack) and an ADK agent that uses it. v2: 6 real FRRouting routers in Docker, a chaos script, and an agent that fixes faults under server-enforced risk tiers |
+| 2 | **Alarm Console** ([`project2_mcp/`](project2_mcp/)) | MCP | ✅ Complete (v1 + v2) | v1: an MCP server over a simulated alarm console (alarms, topology, interfaces, ack) and an ADK agent that uses it. v2: 6 real FRRouting routers in Docker, a chaos script, and an agent that fixes faults under server-enforced risk tiers |
 | 3 | **Incident Triage** ([`project3_a2a/`](project3_a2a/)) | A2A | 🚧 In progress | An orchestrator agent that finds and calls the agents from projects 1 and 2 over A2A, then writes one incident brief |
 
 ```
